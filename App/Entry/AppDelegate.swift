@@ -6,12 +6,11 @@ import os
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// Window titles for the guide windows follow the localized bundle name (`InfoPlist.xcstrings`):
-    /// only zh-Hans carries the 「钨极」 suffix, every other language shows plain "Tungsten Edge".
+    /// Window titles for the guide windows follow the localized bundle name.
     static var localizedDisplayName: String {
         (Bundle.main.localizedInfoDictionary?["CFBundleDisplayName"] as? String)
             ?? (Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String)
-            ?? "Tungsten Edge"
+            ?? "VitroDeck"
     }
 
     /// Must be the **first** stored property: every other store writes defaults inside its own
@@ -214,9 +213,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
             _ = statusMenuController
 
+            #if !VITRODECK_DISABLE_UPDATES
             // 自动更新只在正常安装的副本上跑。挂载在 DMG 里的临时副本更新自己毫无意义
             // ——它卸载就没了——和上面不给它注册全局热键、不向系统申请权限是同一条理由。
             updateService.start()
+            #endif
         }
 
         let coordinator = PermissionRecoveryCoordinator(

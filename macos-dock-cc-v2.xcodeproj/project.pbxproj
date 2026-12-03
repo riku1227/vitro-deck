@@ -399,9 +399,7 @@
 		A0000000000000000000B062 /* PermissionOnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000B060 /* PermissionOnboardingTests.swift */; };
 		A00000000000000000001014 /* StripItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000014 /* StripItem.swift */; };
 		A00000000000000000001015 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000015 /* Assets.xcassets */; };
-		A1C0A1C0A1C0000000000002 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A1C0A1C0A1C0000000000001 /* AppIcon.icon */; };
 		A00000000000000000001F10 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000F10 /* Localizable.xcstrings */; };
-		A00000000000000000001F11 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000F11 /* InfoPlist.xcstrings */; };
 		A00000000000000000001016 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000017 /* main.swift */; };
 		A0000000000000000000101C /* ObservationKindMergeRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000053 /* ObservationKindMergeRule.swift */; };
 		A0000000000000000000101D /* AXWindowReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000054 /* AXWindowReader.swift */; };
@@ -564,6 +562,12 @@
 		D90000000000000000000206 /* TaskbarPerDisplaySeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90000000000000000000006 /* TaskbarPerDisplaySeedTests.swift */; };
 		D90000000000000000000207 /* TaskbarPerDisplaySeedControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90000000000000000000007 /* TaskbarPerDisplaySeedControllerTests.swift */; };
 		D90000000000000000000208 /* DisplayTopologyStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90000000000000000000008 /* DisplayTopologyStoreTests.swift */; };
+		BD0100000000000000000007 /* Fork.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BD0100000000000000000002 /* Fork.xcassets */; };
+		BD0100000000000000000008 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BD0100000000000000000003 /* InfoPlist.xcstrings */; };
+		BD0100000000000000000009 /* ForkKit in Frameworks */ = {isa = PBXBuildFile; productRef = BD0100000000000000000006 /* ForkKit */; };
+		BD010000000000000000000A /* ForkKit in Frameworks */ = {isa = PBXBuildFile; productRef = BD010000000000000000000B /* ForkKit */; };
+		BD010000000000000000000C /* SparkleUpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77000000000000000000003 /* SparkleUpdateService.swift */; };
+		BD010000000000000000000D /* ForkUpdateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD010000000000000000000E /* ForkUpdateServiceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -962,6 +966,11 @@
 		B75000000000000000000013 /* WelcomeGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeGuideView.swift; sourceTree = "<group>"; };
 		B75000000000000000000023 /* WelcomeGuideDecisionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeGuideDecisionTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000059 /* macos-dock-cc-v2Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "macos-dock-cc-v2Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BD0100000000000000000001 /* Fork.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Fork.xcconfig; sourceTree = "<group>"; };
+		BD0100000000000000000002 /* Fork.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets/Fork.xcassets; sourceTree = "<group>"; };
+		BD0100000000000000000003 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Resources/InfoPlist.xcstrings; sourceTree = "<group>"; };
+		BD0100000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Config/Info.plist; sourceTree = "<group>"; };
+		BD010000000000000000000E /* ForkUpdateServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkUpdateServiceTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -969,6 +978,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD0100000000000000000009 /* ForkKit in Frameworks */,
 				B76000000000000000000003 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -984,6 +994,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD010000000000000000000A /* ForkKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -998,6 +1009,7 @@
 				A0000000000000000000001F /* Platform */,
 				A00000000000000000000020 /* UI */,
 				A00000000000000000000021 /* Resources */,
+				BD010000000000000000000F /* Fork */,
 				A00000000000000000000022 /* Tools */,
 				A00000000000000000000056 /* Tests */,
 				A00000000000000000000023 /* Products */,
@@ -1496,6 +1508,7 @@
 				A00000000000000000000F04 /* FinderAppleEventMatcherTests.swift */,
 				A00000000000000000008040 /* AppSettingsStoreTests.swift */,
 				D10000000000000000000007 /* SettingsCoordinatorTests.swift */,
+				BD010000000000000000000E /* ForkUpdateServiceTests.swift */,
 				D10000000000000000000009 /* AccessoryWindowPresentationTests.swift */,
 				D10000000000000000000042 /* StripContextMenuZoneTests.swift */,
 				E9D000000000000000000033 /* DockHeightDragSessionTests.swift */,
@@ -1621,6 +1634,17 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		BD010000000000000000000F /* Fork */ = {
+			isa = PBXGroup;
+			children = (
+				BD0100000000000000000001 /* Fork.xcconfig */,
+				BD0100000000000000000004 /* Info.plist */,
+				BD0100000000000000000002 /* Fork.xcassets */,
+				BD0100000000000000000003 /* InfoPlist.xcstrings */,
+			);
+			path = Fork;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1639,6 +1663,7 @@
 			name = "macos-dock-cc-v2";
 			packageProductDependencies = (
 				B76000000000000000000002 /* Sparkle */,
+				BD0100000000000000000006 /* ForkKit */,
 			);
 			productName = "macos-dock-cc-v2";
 			productReference = A00000000000000000000018 /* macos-dock-cc-v2.app */;
@@ -1673,6 +1698,9 @@
 				A00000000000000000009621 /* PBXTargetDependency */,
 			);
 			name = "macos-dock-cc-v2Tests";
+			packageProductDependencies = (
+				BD010000000000000000000B /* ForkKit */,
+			);
 			productName = "macos-dock-cc-v2Tests";
 			productReference = A00000000000000000000059 /* macos-dock-cc-v2Tests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -1725,6 +1753,7 @@
 			productRefGroup = A00000000000000000000023 /* Products */;
 			packageReferences = (
 				B76000000000000000000001 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				BD0100000000000000000005 /* XCLocalSwiftPackageReference "Packages/ForkKit" */,
 			);
 			projectDirPath = "";
 			projectRoot = "";
@@ -1742,9 +1771,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				A00000000000000000001015 /* Assets.xcassets in Resources */,
-				A1C0A1C0A1C0000000000002 /* AppIcon.icon in Resources */,
+				BD0100000000000000000007 /* Fork.xcassets in Resources */,
 				A00000000000000000001F10 /* Localizable.xcstrings in Resources */,
-				A00000000000000000001F11 /* InfoPlist.xcstrings in Resources */,
+				BD0100000000000000000008 /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2095,6 +2124,8 @@
 				D20000000000000000000069 /* StripBlockLanding.swift in Sources */,
 				D20000000000000000000067 /* HoverTrace.swift in Sources */,
 				D20000000000000000000017 /* SettingsCoordinatorTests.swift in Sources */,
+				BD010000000000000000000C /* SparkleUpdateService.swift in Sources */,
+				BD010000000000000000000D /* ForkUpdateServiceTests.swift in Sources */,
 				D20000000000000000000019 /* AccessoryWindowPresentationTests.swift in Sources */,
 				D20000000000000000000043 /* StripContextMenuZoneTests.swift in Sources */,
 				E9D000000000000000002033 /* DockHeightDragSessionTests.swift in Sources */,
@@ -2415,20 +2446,19 @@
 		};
 		A00000000000000000000043 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = BD0100000000000000000001 /* Fork.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "macos-dock-cc Local Code Signing";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 60;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Resources/Info.plist;
 				SWIFT_OBJC_BRIDGING_HEADER = "App/TungstenEdge-Bridging-Header.h";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.19.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.caye.macosdockcc.v2;
+				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = targeted;
@@ -2438,20 +2468,18 @@
 		};
 		A00000000000000000000044 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = BD0100000000000000000001 /* Fork.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "macos-dock-cc Local Code Signing";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 60;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Resources/Info.plist;
 				SWIFT_OBJC_BRIDGING_HEADER = "App/TungstenEdge-Bridging-Header.h";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.19.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.caye.macosdockcc.v2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = targeted;
@@ -2498,7 +2526,9 @@
 					"@loader_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.caye.macosdockcc.v2.tests;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) VITRODECK_DISABLE_UPDATES";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.0;
@@ -2517,6 +2547,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.caye.macosdockcc.v2.tests;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) VITRODECK_DISABLE_UPDATES";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -2566,6 +2597,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		BD0100000000000000000005 /* XCLocalSwiftPackageReference "Packages/ForkKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ForkKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		B76000000000000000000001 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -2582,6 +2620,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B76000000000000000000001 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		BD0100000000000000000006 /* ForkKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BD0100000000000000000005 /* XCLocalSwiftPackageReference "Packages/ForkKit" */;
+			productName = ForkKit;
+		};
+		BD010000000000000000000B /* ForkKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BD0100000000000000000005 /* XCLocalSwiftPackageReference "Packages/ForkKit" */;
+			productName = ForkKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

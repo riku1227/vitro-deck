@@ -388,15 +388,19 @@ struct SettingsWindowContent: View {
         if #available(macOS 13.0, *) {
             systemForm {
                 aboutVersionRow
+                #if !VITRODECK_DISABLE_UPDATES
                 autoUpdateToggle
                 autoDownloadToggle
+                #endif
             }
             .padding(.bottom, Self.afterFormMargin)
         } else {
             settingsPane {
                 aboutVersionRow
+                #if !VITRODECK_DISABLE_UPDATES
                 autoUpdateToggle
                 autoDownloadToggle
+                #endif
             }
             .padding(Self.paneMargin)
         }

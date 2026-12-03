@@ -1,3 +1,30 @@
+#if VITRODECK_DISABLE_UPDATES
+import Combine
+
+@MainActor
+final class SparkleUpdateService: UpdateControlling {
+    let canCheckForUpdates = false
+    let pendingUpdateVersion: String? = nil
+    let isPendingUpdateReadyToInstall = false
+
+    var automaticallyChecksForUpdates: Bool {
+        get { false }
+        set {}
+    }
+
+    var automaticallyDownloadsUpdates: Bool {
+        get { false }
+        set {}
+    }
+
+    var changes: AnyPublisher<Void, Never> {
+        Empty(completeImmediately: false).eraseToAnyPublisher()
+    }
+
+    func start() {}
+    func checkForUpdates() {}
+}
+#else
 import AppKit
 import Combine
 import OSLog
@@ -331,3 +358,4 @@ extension SparkleUpdateService: SPUUpdaterDelegate {
         isPendingUpdateReadyToInstall = false
     }
 }
+#endif

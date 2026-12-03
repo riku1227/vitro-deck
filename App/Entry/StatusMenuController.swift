@@ -302,8 +302,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         openNativeDockSettingsItem.target = self
         menu.addItem(openNativeDockSettingsItem)
 
+        #if !VITRODECK_DISABLE_UPDATES
         updateItem.target = self
         menu.addItem(updateItem)
+        #endif
 
         let quitItem = NSMenuItem(title: String(localized: "Quit Tungsten Edge"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
@@ -659,12 +661,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// 的高亮底上图标都会糊掉。所以用「先挖空一圈、再填实心点」的画法让它和图形本体分开，
     /// 靠形状而不是颜色让人看见。
     private static func statusItemImage(badged: Bool) -> NSImage? {
+        let displayName = String(localized: "Tungsten Edge")
         let base = NSImage(named: "MenuBarIcon")
-            ?? NSImage(systemSymbolName: "rectangle.3.offgrid.fill", accessibilityDescription: "Tungsten Edge")
+            ?? NSImage(systemSymbolName: "rectangle.3.offgrid.fill", accessibilityDescription: displayName)
         guard let base else { return nil }
         base.isTemplate = true
         guard badged else {
-            base.accessibilityDescription = "Tungsten Edge"
+            base.accessibilityDescription = displayName
             return base
         }
 
