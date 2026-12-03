@@ -1,4 +1,5 @@
 import AppKit
+import ForkKit
 import SwiftUI
 
 /// 悬浮面板底板：`macOS 26 + 开关打开 + 背景窗口建好` 时走原生 Liquid Glass，否则走
@@ -8,6 +9,7 @@ import SwiftUI
 /// （`AGENTS.md`《Taskbar Size Tiers》）：漏传是编译错误，而不是静默按某一条路径渲染。
 /// 曾经它是个可变静态量，SwiftUI 观察不到，面板拆除后视图仍会读到旧值。
 struct DockGlassBackdrop: View {
+    @Environment(\.forkSurfaceMaterial) private var forkMaterial
     /// 回退路径用的材质（`DockThemeTokens.panelMaterial`）。玻璃不可用时就是它。
     let material: DockPanelMaterial
     let usesLiquidGlass: Bool
@@ -18,7 +20,8 @@ struct DockGlassBackdrop: View {
 
     var body: some View {
         Group {
-            if #available(macOS 26.0, *), usesLiquidGlass, let variant = DockGlassPresentation.activeSystemVariant {
+            if #available(macOS 26.0, *), usesLiquidGlass, forkMaterial != .liquidGlass(.clear),
+               let variant = DockGlassPresentation.activeSystemVariant {
                 DockSystemGlassVariantPlate(
                     cornerRadius: cornerRadius,
                     variant: variant,
@@ -31,7 +34,8 @@ struct DockGlassBackdrop: View {
             } else if #available(macOS 26.0, *), usesLiquidGlass {
                 DockLiquidGlassPlate(
                     cornerRadius: cornerRadius,
-                    configuration: DockGlassPresentation.configuration
+                    configuration: DockGlassPresentation.configuration,
+                    style: forkMaterial == .liquidGlass(.regular) ? .regular : .clear
                 )
                 // 玻璃自己就是一块视图，要显式退出命中测试；
                 // **不能挂在 Group 外面** —— 那样回退路径也会跟着变，而回退路径必须逐像素、
@@ -63,12 +67,22 @@ struct DockGlassBackdrop: View {
 /// 但**会把画在底板内部的描边裁掉** —— 所以边缘高光走 `View.dockPanelRim`，
 /// 挂在面板 body 的最外层，不在这里画。
 struct DockPanelBackdrop: View {
+    @Environment(\.forkSurfaceMaterial) private var forkMaterial
     let theme: DockThemeTokens
     let cornerRadius: CGFloat
     let usesLiquidGlass: Bool
     var matchesDockRefraction: Bool = false
 
-    var body: some View {
+    @ViewBuilder var body: some View {
+        if let forkMaterial, forkMaterial == .opaque || forkMaterial == .visualEffect {
+            ForkSurfaceBackdrop(material: forkMaterial, cornerRadius: cornerRadius)
+                .allowsHitTesting(false)
+        } else {
+            upstreamBackdrop
+        }
+    }
+
+    private var upstreamBackdrop: some View {
         DockGlassBackdrop(material: theme.effectivePanelMaterial,
                           usesLiquidGlass: usesLiquidGlass,
                           cornerRadius: cornerRadius,
@@ -99,7 +113,8 @@ extension View {
         style: S,
         lineWidth: CGFloat,
         usesLiquidGlass: Bool,
-        highlighted: Bool = false
+        highlighted: Bool = false,
+        visible: Bool = true
     ) -> some View {
         let configuration = DockGlassPresentation.configuration
         let strokeWidth = DockPanelRimPlan.themeStrokeWidth(usesLiquidGlass: usesLiquidGlass,
@@ -107,10 +122,10 @@ extension View {
                                                             lineWidth: lineWidth)
         return overlay {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(style, lineWidth: strokeWidth)
+                .strokeBorder(style, lineWidth: visible ? strokeWidth : 0)
         }
         .overlay {
-            if DockPanelRimPlan.glassRimVisible(usesLiquidGlass: usesLiquidGlass,
+            if visible && DockPanelRimPlan.glassRimVisible(usesLiquidGlass: usesLiquidGlass,
                                                 usesSystemVariant: DockGlassPresentation.usesSystemVariant) {
                 DockGlassRim(cornerRadius: cornerRadius, configuration: configuration)
             }
@@ -425,6 +440,7 @@ private final class DockGlassRefractionObserver {
 private struct DockLiquidGlassPlate: View {
     let cornerRadius: CGFloat
     let configuration: DockLiquidGlassConfiguration
+    let style: ForkGlassStyle
 
     var body: some View {
         let inset = CGFloat(configuration.contentInset)
@@ -438,7 +454,7 @@ private struct DockLiquidGlassPlate: View {
 
         shape
             .fill(Color.clear)
-            .glassEffect(.clear.tint(tint).interactive(false), in: shape)
+            .glassEffect((style == .regular ? Glass.regular : .clear).tint(tint).interactive(false), in: shape)
             .background {
                 shape.fill(Color.white.opacity(configuration.whiteOverlayOpacity))
             }

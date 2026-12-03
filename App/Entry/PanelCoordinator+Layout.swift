@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import Combine
+import ForkKit
 import QuartzCore
 import SwiftUI
 import os
@@ -294,7 +295,8 @@ extension PanelCoordinator {
 
     /// Bar target frame: content width, capped; bar + drawer capsule centered as one group.
     func dockTargetFrame(contentWidth: CGFloat, on screen: NSScreen) -> NSRect {
-        PanelGeometry.dockTargetFrame(contentWidth: contentWidth, on: Self.screenGeometry(screen), metrics: layoutMetrics)
+        if forkPanel.appearance.fullWidth { return forkPanel.frame(on: screen, barHeight: layoutMetrics.panelHeight) }
+        return PanelGeometry.dockTargetFrame(contentWidth: contentWidth, on: Self.screenGeometry(screen), metrics: layoutMetrics)
     }
 
     /// 胶囊目标 frame（贴任务条右边、纵向居中）。只依赖传入的 dock **目标** frame。
@@ -305,16 +307,17 @@ extension PanelCoordinator {
     /// 抽屉目标 frame（右边贴胶囊右边、**底边硬锚在胶囊上方、向上长**）。只依赖传入的胶囊 **目标** frame + 抽屉尺寸。
     /// 关键：底边绝不下移——超过上方可用空间就**封顶高度**（内容由 DrawerView 内部滚动），
     /// 绝不靠"把底边往下压"来塞下，否则压到胶囊/任务条（owner 2026-06-21 报图）。
-    func drawerTargetFrame(forCapsule capsuleFrame: NSRect, size: CGSize, on screen: NSScreen) -> NSRect {
+    func drawerTargetFrame(for anchor: DrawerAnchor, size: CGSize, on screen: NSScreen) -> NSRect {
         // 底部/左右定位使用 screen.frame，切断与原生 Dock visibleFrame 的耦合；
         // 顶部高度仍由 topUsableY 封顶，避免菜单栏和刘海遮挡。
-        PanelGeometry.drawerTargetFrame(forCapsule: capsuleFrame, size: size, on: Self.screenGeometry(screen), metrics: layoutMetrics)
+        PanelGeometry.folderPopupTargetFrame(anchorVisibleRect: anchor.popupFrame, size: size,
+                                             on: Self.screenGeometry(screen), metrics: layoutMetrics)
     }
 
     /// 统一布局入口：算齐三个目标 frame、存好（给 drop zone / 开抽屉读），三面板同组动画到目标。
     /// 开屏/切屏/多屏悬停传 animated:false；内容变化、收纳/移回、抽屉尺寸变化传 animated:true。
     func layoutPanels(contentWidth: CGFloat, on screen: NSScreen, animated: Bool, batched: Bool = false) {
-        guard let dock = dockPanel, let capsule = capsulePanel else { return }
+        guard let dock = dockPanel else { return }
         let panelScreenCGFrame = Self.toCGRect(screen)
         if let transaction = fullscreenIntentTransaction,
            transaction.screenCGFrame != panelScreenCGFrame {
@@ -323,22 +326,32 @@ extension PanelCoordinator {
         // First frame is instant (no slide from the initial position); so is every frame while a
         // height drag is active anywhere — the dozen `relayout(animated: true)` callers need no
         // per-site gate.
-        let anim = animated && didInitialLayout && !layoutChangeActive
+        let fullWidth = forkPanel.appearance.fullWidth
+        let anim = animated && didInitialLayout && !layoutChangeActive && !fullWidth
         didInitialLayout = true
-        onPanelScreenChanged?()
-
         let dockT = dockTargetFrame(contentWidth: contentWidth, on: screen)
         // 胶囊（连同按它定位的抽屉）**永远**贴着此刻的条目标帧，拖动中也一样：拖出即合拢让条对称收缩，
         // 胶囊跟着一起动（原生 Dock 同样整条重新居中）。2026-09-03 曾在拖动期把胶囊钉在旧目标帧上——
         // 多屏下每个单元都被钉住，B 条变宽压到胶囊、A 条变窄留大缝（owner 当天报）。不要再加锚定。
-        let capsuleT = capsuleTargetFrame(forDock: dockT, on: screen)
+        let capsuleT = capsulePanel.map { _ in capsuleTargetFrame(forDock: dockT, on: screen) }
         // 任务条目标帧一变（宽度/切屏）就关弹窗——不追动画中的锚点（与原生 Dock 行为一致,保 target-frame 纯度）。
         if dockT != lastDockTargetFrame {
             if folderPopupWantsOpen { closeFolderPopup() }
             dismissWindowTitleTooltip(suppressCurrentUntilExit: true)
         }
         lastDockTargetFrame = dockT
-        lastCapsuleTargetFrame = capsuleT
+        lastClassicCapsuleFrame = capsuleT ?? .zero
+        let floatingFrameChanged: Bool
+        if fullWidth {
+            forkPanel.placeContent(in: dockT, on: screen)
+            if let surface = dock.contentView {
+                GlassSurfaceContainer.updateRadius(TaskbarGeometryPolicy.Tokens(barHeight: dockT.height).outerRadius, on: surface)
+            }
+            // Commit the bar before deriving the integrated slot from its live frame.
+            floatingFrameChanged = residentPanels.commitFloatingFrame(dockT, display: !batched)
+        } else {
+            floatingFrameChanged = false
+        }
 
         var pairs: [(NSPanel, NSRect)] = []
         if let background = dockGlassBackgroundPanel {
@@ -355,18 +368,19 @@ extension PanelCoordinator {
                 )
             ))
         }
-        pairs.append((dock, dockT))
-        pairs.append((capsule, capsuleT))
-        if let drawer = drawerPanel, drawer.isVisible, let hosting = drawerContentHost {
+        if !fullWidth { pairs.append((dock, dockT)) }
+        if let capsule = capsulePanel, let capsuleT { pairs.append((capsule, capsuleT)) }
+        if let drawer = drawerPanel, drawer.isVisible, let hosting = drawerContentHost, let anchor = drawerAnchor() {
             // Smaller than any plate = not laid out yet, never a size: keep the last good one.
             let fitting = hosting.fittingSize
             if Self.isPlausibleDrawerSize(fitting) { lastDrawerSize = fitting }
-            let drawerT = drawerTargetFrame(forCapsule: capsuleT, size: lastDrawerSize, on: screen)
+            let drawerT = drawerTargetFrame(for: anchor, size: lastDrawerSize, on: screen)
             lastDrawerTargetFrame = drawerT
             pairs.append((drawer, drawerT))
         }
         let commit = setFrames(pairs, animated: anim, batched: batched)
-        if drawerWantsOpen { syncDrawerArrow(after: commit) }
+        onPanelScreenChanged?()
+        if drawerWantsOpen { syncDrawerArrow(after: floatingFrameChanged ? .instant : commit) }
     }
 
     /// 量当前内容宽度后布局（内容变化的统一入口）。
@@ -382,6 +396,12 @@ extension PanelCoordinator {
         }
         // `fittingSize` 是**主线程上把整条任务条同步布局一遍**，不是读一个缓存值。
         // 探针量的就是它 + 宽度到底变没变（没变还跑动画就是纯浪费）。
+        if forkPanel.appearance.fullWidth {
+            layoutPanels(contentWidth: 0, on: panelCurrentScreen(panel: panel), animated: false,
+                         batched: batched || layoutChangeActive)
+            if layoutChangeActive { hosting.layoutContent() }
+            return
+        }
         let measureStart = CACurrentMediaTime()
         let measured = hosting.fittingSize.width - 2 * Self.shadowPadding
         HoverTrace.relayout(measureMs: CACurrentMediaTime() - measureStart,
@@ -461,7 +481,7 @@ extension PanelCoordinator {
     /// 条内标签变长变短了（`DockStripView.onLabelWidthChange`，在 SwiftUI 那一轮更新里同步调用）。
     /// `starting` = 这次开始动的标签盒的起始宽。跟随窗已开着时只补登记新盒子，起步宽不重量。
     func beginLabelWidthFollow(starting: [String: CGFloat]) {
-        guard !layoutChangeActive else { return }
+        guard !layoutChangeActive, !forkPanel.appearance.fullWidth else { return }
         let now = CACurrentMediaTime()
         if !isLabelFollowActive {
             labelFollowRestWidth = lastDesiredWidth

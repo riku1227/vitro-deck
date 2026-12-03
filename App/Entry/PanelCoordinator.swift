@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import Combine
+import ForkKit
 import QuartzCore
 import SwiftUI
 import os
@@ -65,12 +66,11 @@ final class PanelCoordinator: NSObject {
     var capsuleWidth: CGFloat { layoutMetrics.capsuleWidth }
     /// 玻璃背景窗口的圆角。必须与 SwiftUI 侧任务条底板用同一个值，否则窗口模糊会在
     /// 玻璃的圆角外露出方角。两边共同的来源是 `DockShape.panelCornerRadius`。
-    /// 五个悬浮面板走不走原生 Liquid Glass —— **单一来源**。
-    ///
-    /// 判据就是「任务条的玻璃合成建成功了没有」：背景窗口在 `setupDockPanel` 里建，
-    /// 抽屉 / 两个弹窗都是按需懒建的，创建时这个值早已确定。五个面板共用同一个判断，
-    /// 才不会出现「条是玻璃、紧挨着的胶囊还是毛玻璃」。
-    var usesLiquidGlass: Bool { dockGlassBackgroundPanel != nil }
+    /// Resolved material for the resident panels and their accessories.
+    var usesLiquidGlass: Bool {
+        if case .liquidGlass = forkPanel.appearance.material { return true }
+        return false
+    }
 
     /// 建一块悬浮面板。**玻璃开着时必须用 `DockLiquidGlassPanel`，五块面板一个都不能漏。**
     ///
@@ -124,13 +124,15 @@ final class PanelCoordinator: NSObject {
     /// 正常运行时应用是 `.accessory`（没有菜单栏，也就没有 ⌘,），状态栏图标一旦被挤掉或被刘海挡住，
     /// 这就是打开设置的唯一后路。
     var onRequestTaskbarMenu: ((NSEvent, NSView) -> Void)?
-    var dockPanel: NSPanel?
-    var dockGlassBackgroundPanel: NonConstrainingPanel?
+    let forkPanel: ForkPanelBridge
+    let residentPanels = ForkResidentPanels()
+    var dockPanel: NSPanel? { residentPanels.dock }
+    var dockGlassBackgroundPanel: NSPanel? { residentPanels.background }
     var dockGlassBackgroundView: DockTaskbarLiquidGlassBackgroundView?
     /// 主任务条的 SwiftUI 承载器。窗口 frame 归 PanelCoordinator，内容尺寸只从这里读取。
     var dockContentHost: ManualPanelHost?
     var drawerPanel: NSPanel?
-    var capsulePanel: NSPanel?
+    var capsulePanel: NSPanel? { residentPanels.capsule }
     /// 胶囊的 SwiftUI 承载器。胶囊宽高固定（`capsuleWidth`），当前没人读它的 `fittingSize`——
     /// 但仍然**强持有**而不是 `_ =` 丢弃：丢弃后只靠视图层级间接留住容器，哪天给
     /// `ManualPanelHost` 加了 `deinit` 清理，胶囊会静默失效。
@@ -351,7 +353,7 @@ final class PanelCoordinator: NSObject {
     /// 连着重启六遍，而它的每一帧都要重画玻璃底板和描边。
     var lastCommittedFrames: [NSRect] = []
     var lastDockTargetFrame: NSRect = .zero
-    var lastCapsuleTargetFrame: NSRect = .zero
+    var lastClassicCapsuleFrame: NSRect = .zero
     var lastDrawerTargetFrame: NSRect = .zero
     /// 首帧布局强制瞬时（面板刚建好,别从初始/原点位置滑过来）。
     var didInitialLayout = false
@@ -443,6 +445,7 @@ final class PanelCoordinator: NSObject {
          runningApplicationStore: RunningApplicationStore,
          appMembershipController: AppMembershipController,
          displayTopologyStore: DisplayTopologyStore) {
+        self.forkPanel = ForkPanelBridge(store: ForkPreferences.store)
         self.unitPlacement = placement
         self.dragController = dragController
         self.overlaySpaceHost = overlaySpaceHost
@@ -464,9 +467,7 @@ final class PanelCoordinator: NSObject {
     }
 
     func start() {
-        setupDockPanel()
-        setupCapsulePanel()
-        presentInitialPanels()
+        startForkResidentPanels()
         pinResidentPanelsIfNeeded()
         prewarmDrawerHost()
         prepareSparePopupPanel()
@@ -493,6 +494,7 @@ final class PanelCoordinator: NSObject {
         fullscreenSpaceIntentTimer?.invalidate()
         fullscreenSpaceIntentVerdictTimer?.invalidate()
         MainActor.assumeIsolated {
+            forkPanel.detach()
             dismissWindowTitleTooltip()
             tearDownTaskbarGlassBackground()
         }
@@ -533,6 +535,9 @@ final class PanelCoordinator: NSObject {
         StripProjectionRegistry.shared.remove(surface: stripSurfaceID)
         guard !isSuspendedForPermissionLoss else { return }
         isSuspendedForPermissionLoss = true
+        forkPanel.detach()
+        cancelSpringTimers()
+        externalDragSpring = .init()
         cancelInteractiveResize()
         tearDownResizeCursor()
         fullscreenIntentRoutingEnabled = false
@@ -547,7 +552,7 @@ final class PanelCoordinator: NSObject {
         endOverlayWindowWatch()
         clearFullscreenSpaceArrowIntent()
 
-        closeDrawer()
+        closeDrawerImmediately()
         closeFolderPopup(immediately: true)
         dismissWindowTitleTooltip()
         cancelHoverSwitch()
@@ -565,14 +570,13 @@ final class PanelCoordinator: NSObject {
         windowTitleTooltipHosting = nil
         windowTitleTooltipHost = nil
         tearDownTaskbarGlassBackground()
-        for panel in [dockPanel, capsulePanel, drawerPanel, windowTitleTooltipPanel] + folderPopupPanels {
+        residentPanels.removeContent()
+        for panel in [drawerPanel, windowTitleTooltipPanel] + folderPopupPanels {
             guard let panel else { continue }
             panel.contentView = NSView()
             panel.orderOut(nil)
             panel.close()
         }
-        dockPanel = nil
-        capsulePanel = nil
         drawerPanel = nil
         folderPopupPanels = []
         sparePopupPanel?.close()
@@ -593,8 +597,7 @@ final class PanelCoordinator: NSObject {
 
     /// 最大化避让只在钨极常驻且真正可见时取得上下文；一次性返回完整几何，避免切屏时撕裂读取。
     func windowLiftAvoidanceContext() -> WindowLiftAvoidanceContext? {
-        guard !settingsStore.edgeAutoHideEnabled,
-              visibilityState.isVisible,
+        guard visibilityState.isVisible,
               panelsAreVisible,
               let panel = dockPanel else {
             return nil
@@ -602,14 +605,13 @@ final class PanelCoordinator: NSObject {
 
         let screen = panelCurrentScreen(panel: panel)
         let primaryScreenHeight = Self.quartzPrimaryScreenHeight
+        let target = lastDockTargetFrame == .zero ? panel.frame : lastDockTargetFrame
+        let visibleFrame = target.insetBy(dx: dockShadowInset, dy: dockShadowInset)
+        guard let barTop = TaskbarGeometryPolicy.reservedTop(
+            barFrame: visibleFrame, isVisible: true, frozenHeight: liftContextPanelHeightOverride
+        ) else { return nil }
         let geometry = WindowLiftAvoidance.Geometry(
-            screenFrame: screen.frame,
-            visibleFrame: screen.visibleFrame,
-            // Visibility guards above stay live (a hidden or unplugged bar leaves the set);
-            // only the height is frozen during a drag, see `liftContextPanelHeightOverride`.
-            taskbarTop: screen.frame.minY
-                + layoutMetrics.bottomGap
-                + (liftContextPanelHeightOverride ?? layoutMetrics.panelHeight)
+            screenFrame: screen.frame, visibleFrame: screen.visibleFrame, taskbarTop: barTop
         )
         return WindowLiftAvoidanceContext(
             geometry: geometry,
@@ -618,7 +620,8 @@ final class PanelCoordinator: NSObject {
                 fromAppKit: screen.visibleFrame,
                 primaryScreenHeight: primaryScreenHeight
             ),
-            primaryScreenHeight: primaryScreenHeight
+            primaryScreenHeight: primaryScreenHeight,
+            usesFloatingReservation: forkPanel.appearance.fullWidth
         )
     }
 
@@ -631,8 +634,7 @@ final class PanelCoordinator: NSObject {
     /// - `.drawer`（抽屉图标找移回目标）= 任务条 dock 面板可见内容区（减 shadowPadding）。
     /// 胶囊的可视帧（屏幕坐标，目标帧优先）。给 `DragController` 的「吸进胶囊」飞行当终点。
     var capsuleVisibleFrame: CGRect? {
-        let frame = lastCapsuleTargetFrame != .zero ? lastCapsuleTargetFrame : capsulePanel?.frame
-        return frame?.insetBy(dx: Self.shadowPadding, dy: Self.shadowPadding)
+        drawerAnchor()?.visibleFrame
     }
 
     // MARK: - Window title tooltip
@@ -669,7 +671,7 @@ final class PanelCoordinator: NSObject {
         // adjacent screen in multi-monitor setups (e.g. vertically stacked 3-screen layouts).
         let visualCenter = CGPoint(
             x: panel.frame.midX,
-            y: panel.frame.minY + Self.shadowPadding + panelHeight / 2
+            y: panel.frame.minY + dockShadowInset + panelHeight / 2
         )
         return NSScreen.screens.first(where: { $0.frame.contains(visualCenter) })
             ?? NSScreen.screens.first(where: { $0.frame.intersects(panel.frame) })

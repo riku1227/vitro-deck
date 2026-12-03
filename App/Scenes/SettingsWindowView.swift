@@ -61,7 +61,11 @@ struct SettingsWindowContent: View {
     var body: some View {
         Group {
             switch tabState.selected {
-            case .general: generalPane
+            case .general:
+                VStack(spacing: 0) {
+                    generalPane
+                    ForkPreferences.settingsView
+                }
             case .advanced: advancedPane
             case .license: licensePane
             case .feedback: feedbackPane

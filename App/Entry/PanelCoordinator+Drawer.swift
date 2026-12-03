@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import Combine
+import ForkKit
 import QuartzCore
 import SwiftUI
 import os
@@ -9,7 +10,7 @@ import os
 // 2026-09-05 从 PanelCoordinator.swift 按 extension 拆出，只搬不改。
 extension PanelCoordinator {
     func openDrawer() {
-        guard let mainPanel = dockPanel, capsulePanel != nil else { return }
+        guard let mainPanel = dockPanel, let anchor = drawerAnchor() else { return }
         onAccessoryWillOpen?(self, .drawer)
         closeFolderPopup()   // the other units close through `onAccessoryWillOpen`; this one is ours
         drawerActionCloseToken += 1  // 旧点击排队的 delayed close 捕获旧 token，不匹配则丢弃
@@ -19,7 +20,7 @@ extension PanelCoordinator {
         setDrawerRaised(false)       // a reopen mid-fade may still hold the outside drag's level
 
         let screen = panelCurrentScreen(panel: mainPanel)
-        let (capsuleRef, limits) = drawerAnchor(on: screen)
+        let limits = drawerGridLimits(for: anchor, on: screen)
 
         // 宿主只建一次；之后打开只在可用高度变了才换 rootView。
         // 各阶段打 `HoverTrace.action("drawerOpen")` 标记：打开这一转的主线程停顿由哪段贡献，只有它能分出来。
@@ -40,7 +41,7 @@ extension PanelCoordinator {
         if Self.isPlausibleDrawerSize(sync) {
             lastDrawerSize = sync
         }
-        let initialFrame = drawerTargetFrame(forCapsule: capsuleRef, size: lastDrawerSize, on: screen)
+        let initialFrame = drawerTargetFrame(for: anchor, size: lastDrawerSize, on: screen)
         lastDrawerTargetFrame = initialFrame
 
         panel.setFrame(initialFrame, display: false)
@@ -79,10 +80,11 @@ extension PanelCoordinator {
     /// 和网格的行列上限 = 胶囊上方到屏幕上沿放得下多少。超出由网格在底板里滚动,
     /// 绝不靠下压底边来塞下（否则压向胶囊/任务条 = 重叠,Codex 二审第 4 点）。
     /// 顶部上限仍避让菜单栏 / 刘海；底部锚点不避让原生 Dock，避免 Command+Option+D 或侧边 Dock 推动抽屉。
-    private func drawerAnchor(on screen: NSScreen) -> (capsuleRef: NSRect, limits: StackGridLayout.Limits) {
-        let screenGeometry = Self.screenGeometry(screen)
-        let capsuleRef = lastCapsuleTargetFrame == .zero ? (capsulePanel?.frame ?? .zero) : lastCapsuleTargetFrame
-        return (capsuleRef, PanelGeometry.drawerGridLimits(forCapsule: capsuleRef, on: screenGeometry, metrics: layoutMetrics))
+    private func drawerGridLimits(for anchor: DrawerAnchor, on screen: NSScreen) -> StackGridLayout.Limits {
+        let available = PanelGeometry.stackPopupAvailablePlateHeight(
+            anchorVisibleRect: anchor.popupFrame, on: Self.screenGeometry(screen)
+        )
+        return StackGridLayout.drawerLimits(screenSize: screen.frame.size, availablePlateHeight: available)
     }
 
     /// Smaller than any plate means the host has not laid out yet, never a real size.
@@ -137,7 +139,7 @@ extension PanelCoordinator {
     }
 
     private func writeDrawerArrow(live: Bool) {
-        let capsule = live ? capsulePanel?.frame : lastCapsuleTargetFrame
+        let capsule = drawerAnchor(live: live)?.frame
         let drawer = live ? drawerPanel?.frame : lastDrawerTargetFrame
         guard let capsule, let drawer, capsule != .zero, drawer != .zero else { return }
         let offset = capsule.midX - drawer.midX   // the capsule's visible rect is inset symmetrically
@@ -218,9 +220,9 @@ extension PanelCoordinator {
     func prewarmDrawerHost() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
             guard let self, !self.isSuspendedForPermissionLoss, self.drawerHosting == nil,
-                  let mainPanel = self.dockPanel, self.capsulePanel != nil else { return }
-            let anchor = self.drawerAnchor(on: self.panelCurrentScreen(panel: mainPanel))
-            guard let host = self.ensureDrawerHost(limits: anchor.limits) else { return }
+                  let mainPanel = self.dockPanel, let anchor = self.drawerAnchor() else { return }
+            let limits = self.drawerGridLimits(for: anchor, on: self.panelCurrentScreen(panel: mainPanel))
+            guard let host = self.ensureDrawerHost(limits: limits) else { return }
             let (panel, hosting) = host
             panel.layoutIfNeeded()
             _ = hosting.fittingSize
@@ -313,8 +315,8 @@ extension PanelCoordinator {
             let verdict = DrawerClickAway.verdict(
                 at: point, isSecondary: Self.isSecondaryClick(event),
                 plate: Self.drawerPlateFrame(drawer.frame),
-                barVisible: dock.frame.insetBy(dx: Self.shadowPadding, dy: Self.shadowPadding),
-                capsule: capsulePanel?.frame ?? .null)
+                barVisible: dock.frame.insetBy(dx: dockShadowInset, dy: dockShadowInset),
+                capsule: drawerAnchor(live: true)?.frame ?? .null)
             switch verdict {
             case .ignore:
                 break
@@ -346,9 +348,9 @@ extension PanelCoordinator {
         switch source {
         case .strip, .messaging:
             var zones: [CGRect] = []
-            if let c = target(lastCapsuleTargetFrame, capsulePanel?.frame) {
-                let inset = Self.shadowPadding - DrawerAppDrop.capsuleTolerance
-                zones.append(c.insetBy(dx: inset, dy: inset))
+            if let anchor = drawerAnchor() {
+                let tolerance = forkPanel.appearance.fullWidth ? 0 : DrawerAppDrop.capsuleTolerance
+                zones.append(anchor.visibleFrame.insetBy(dx: -tolerance, dy: -tolerance))
             }
             if let drawer = drawerPanel, drawer.isVisible, let d = target(lastDrawerTargetFrame, drawer.frame) {
                 // 抽屉只向上长：投放区**上沿拉到屏幕顶**,只认固定的底边+宽度,不随面板增高/缩短而变。
@@ -362,7 +364,10 @@ extension PanelCoordinator {
             return zones
         case .drawer:
             guard let d = target(lastDockTargetFrame, dockPanel?.frame) else { return [] }
-            return [d.insetBy(dx: Self.shadowPadding, dy: Self.shadowPadding)]
+            if forkPanel.appearance.fullWidth, let anchor = drawerAnchor() {
+                return [CGRect(x: d.minX, y: d.minY, width: anchor.frame.minX - d.minX, height: d.height)]
+            }
+            return [d.insetBy(dx: dockShadowInset, dy: dockShadowInset)]
         case .folder:
             // 文件夹 chip 无投放区（canExternalDrop=false 本就不会查;区内重排/拖出移除/拖回打开
             // 全在 DockStripView 用 FolderChipDropZone 判定）。与 strip/drawer 收纳语义隔离（评审拍板）。
@@ -397,8 +402,8 @@ extension PanelCoordinator {
     }
 
     /// 视区命中：目标 frame 取可见内容区 + 6pt 迟滞（防胶囊/任务条交界反复横跳）。
-    func springZone(_ target: NSRect) -> CGRect {
-        target.insetBy(dx: Self.shadowPadding - 6, dy: Self.shadowPadding - 6)
+    private var drawerTriggerSpringZone: CGRect {
+        drawerAnchor()?.visibleFrame.insetBy(dx: -6, dy: -6) ?? .null
     }
 
     /// The drawer's spring zone: its plate (the window has a 40pt transparent border, not the
@@ -429,7 +434,7 @@ extension PanelCoordinator {
         guard dragOriginatedFromStrip else { cancelSpringTimers(); return }
 
         let inDrawer  = drawerWantsOpen && lastDrawerTargetFrame != .zero && drawerSpringZone().contains(location)
-        let inCapsule = lastCapsuleTargetFrame != .zero && springZone(lastCapsuleTargetFrame).contains(location)
+        let inCapsule = drawerTriggerSpringZone.contains(location)
 
         if inDrawer || inCapsule {
             // 在抽屉或胶囊上 → 取消收回；关着且在胶囊上 → 起开抽屉定时器。
@@ -474,7 +479,7 @@ extension PanelCoordinator {
         guard dragOriginatedFromStrip, drawerWantsOpen else { return }
         let loc = dragController.globalLocation
         let inDrawer  = lastDrawerTargetFrame != .zero && drawerSpringZone().contains(loc)
-        let inCapsule = lastCapsuleTargetFrame != .zero && springZone(lastCapsuleTargetFrame).contains(loc)
+        let inCapsule = drawerTriggerSpringZone.contains(loc)
         guard !inDrawer, !inCapsule else { return }   // 又回到抽屉/胶囊 → 不关
         closeDrawer()
     }
@@ -484,7 +489,7 @@ extension PanelCoordinator {
         // 到点仍在拖、仍悬胶囊、抽屉仍关 → 弹开。用 dragOriginatedFromStrip + 重测胶囊命中（不用
         // isOverDropZone：转正成 .drawer 后它指的是任务条区,悬胶囊时为 false,会误拦重开。owner 2026-06-22）。
         let loc = dragController.globalLocation
-        let inCapsule = lastCapsuleTargetFrame != .zero && springZone(lastCapsuleTargetFrame).contains(loc)
+        let inCapsule = drawerTriggerSpringZone.contains(loc)
         guard dragController.draggingPayload != nil,
               dragOriginatedFromStrip,
               inCapsule,

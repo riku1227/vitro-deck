@@ -22,6 +22,7 @@ enum StripDropRouting {
         /// 拖的是应用 bundle → 勾「在程序坞中保留」+ 落到光标那个位置。**除废纸篓外整条都是它的落点**，
         /// 不带 index：live 区的插入位由 `StripBlockLanding` 按 `chipFrames` 算（见 `handleExternalApplicationDrop`）。
         case keepApp
+        case drawer
         /// 其他位置 → 拒绝。
         case none
     }
@@ -63,15 +64,17 @@ enum StripDropRouting {
                       headSlack: CGFloat = defaultHeadSlack,
                       tailSlack: CGFloat = 24,
                       pinEdgeFraction: CGFloat = 0,
-                      openGap: OpenFolderGap? = nil) -> Target {
+                      openGap: OpenFolderGap? = nil,
+                      integratedDrawer: CGRect? = nil) -> Target {
         // Trash items are refused everywhere on the bar, the Trash chip and app landing included.
         if isTrashItemDrag { return .none }
+        if integratedDrawer?.contains(location) == true { return isApplicationDrag ? .drawer : .none }
 
         // The Trash chip takes everything released over it, apps included: dropping an app on the
         // Dock's Trash is how a Mac user deletes it. An app only on the chip itself — the bar's
         // padding right of it still keeps, so a release past the end never deletes.
         if let trashFrame, trashFrame != .zero, location.x >= trashFrame.minX,
-           !isApplicationDrag || location.x <= trashFrame.maxX { return .trash }
+           (!isApplicationDrag && integratedDrawer == nil) || location.x <= trashFrame.maxX { return .trash }
 
         // ⚠️ 安全闸，紧跟废纸篓那一句：应用永远走保留，绝不落到 .moveInto / .pin / .stash。
         // 整条任务条都是它的落点——用户的直觉是「拖到 Dock 上」，落在窗口区必须算数。
@@ -89,9 +92,10 @@ enum StripDropRouting {
         // 废纸篓，它左边那段 headSlack 是「第一次拖目录进来固定」的唯一落点。两者都没有 →
         // 固定区根本不存在，拒绝。
         let trashMinX = trashFrame.flatMap { $0 != .zero ? $0.minX : nil }
-        guard let zoneMinX = frames.map(\.minX).min() ?? trashMinX else { return .none }
+        let blankTarget: Target = integratedDrawer != nil && shelfFrame != nil ? .stash : .none
+        guard let zoneMinX = frames.map(\.minX).min() ?? trashMinX else { return blankTarget }
         let headGap = openGap.map { $0.insertIndex <= 0 ? $0.width : 0 } ?? 0
-        if location.x < zoneMinX - headSlack - headGap { return .none }
+        if location.x < zoneMinX - headSlack - headGap { return blankTarget }
 
         // onDrop 覆盖整条任务条的有效高度，路由保持既有的纯水平语义；不能用 contains，
         // 否则 chip 上下留白会意外退回 pin。
@@ -104,7 +108,7 @@ enum StripDropRouting {
         }
 
         let tailGap = openGap.map { $0.insertIndex >= frames.count ? $0.width : 0 } ?? 0
-        guard location.x <= (frames.map(\.maxX).max() ?? zoneMinX) + tailSlack + tailGap else { return .none }
+        guard location.x <= (frames.map(\.maxX).max() ?? zoneMinX) + tailSlack + tailGap else { return blankTarget }
 
         // 插入序号 = 中点在落点左侧的文件夹个数（落在某 chip 左半边 → 插它前面）。
         let index = orderedPaths.filter { path in
@@ -162,7 +166,7 @@ extension StripDropRouting {
         switch target {
         case let .pin(insertIndex): return insertIndex
         case .moveInto: return current
-        case .stash, .trash, .keepApp, .none: return nil
+        case .stash, .trash, .keepApp, .drawer, .none: return nil
         }
     }
 
@@ -185,7 +189,7 @@ extension StripDropRouting {
                                      proposedIsCopy: Bool, sourceAllowsGeneric: Bool) -> Bool {
         guard proposedIsCopy, sourceAllowsGeneric else { return false }
         switch hoveredTarget {
-        case .trash, .keepApp: return true
+        case .trash, .keepApp, .drawer: return true
         case .pin: return pinsFolder
         default: return false
         }
@@ -197,7 +201,7 @@ extension StripDropRouting {
     /// release while the landed icon grows under it. An app landing has its own entrance, as on the
     /// native Dock, so it turns it off; every other target keeps SwiftUI's behaviour.
     static func suppressesSystemDropAnimation(hoveredTarget: Target?) -> Bool {
-        hoveredTarget == .keepApp
+        hoveredTarget == .keepApp || hoveredTarget == .drawer
     }
 
     /// Whether an app drag may widen the bar while it hovers (the native Dock grows and re-centres).

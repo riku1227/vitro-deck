@@ -3,6 +3,22 @@ import XCTest
 /// 外部文件拖入任务条的几何路由纯函数（StripDropRouting.route）。
 /// 布局假定："strip" 空间,中转格在 x=100..144,文件夹 chip 52pt 宽、8pt 间距从 x=152 起排。
 final class StripDropRoutingTests: XCTestCase {
+    func testFloatingStripRestrictsTrashToItsChipAndRoutesDrawerAppsSeparately() {
+        let trash = CGRect(x: 70, y: 0, width: 40, height: 54)
+        let drawer = CGRect(x: 700, y: 5, width: 44, height: 44)
+        func route(_ x: CGFloat, app: Bool = false) -> StripDropRouting.Target {
+            StripDropRouting.route(location: CGPoint(x: x, y: 26),
+                                   isApplicationDrag: app, isTrashItemDrag: false,
+                                   shelfFrame: nil, trashFrame: trash, folderFrames: [:], orderedPaths: [],
+                                   integratedDrawer: drawer)
+        }
+        XCTAssertEqual(route(90), .trash)
+        XCTAssertEqual(route(400), .none)
+        XCTAssertEqual(route(400, app: true), .keepApp)
+        XCTAssertEqual(route(725), .none)
+        XCTAssertEqual(route(725, app: true), .drawer)
+    }
+
     func testTrashRoutingAndApplicationPriority() {
         let trash = CGRect(x: 320, y: 0, width: 40, height: 54)
         for shelf: CGRect? in [nil, .zero, CGRect(x: 0, y: 0, width: 40, height: 54)] {

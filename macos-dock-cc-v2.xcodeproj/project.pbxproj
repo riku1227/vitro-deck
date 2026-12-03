@@ -568,6 +568,11 @@
 		BD010000000000000000000A /* ForkKit in Frameworks */ = {isa = PBXBuildFile; productRef = BD010000000000000000000B /* ForkKit */; };
 		BD010000000000000000000C /* SparkleUpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77000000000000000000003 /* SparkleUpdateService.swift */; };
 		BD010000000000000000000D /* ForkUpdateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD010000000000000000000E /* ForkUpdateServiceTests.swift */; };
+		BD0200000000000000000001 /* ForkPanelBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0200000000000000000002 /* ForkPanelBridge.swift */; };
+		BD0200000000000000000101 /* ForkStripZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0200000000000000000102 /* ForkStripZones.swift */; };
+		BD0200000000000000000201 /* ForkPanelIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0200000000000000000202 /* ForkPanelIntegrationTests.swift */; };
+		BD0200000000000000000301 /* ForkPanelIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0200000000000000000302 /* ForkPanelIntegration.swift */; };
+		BD0200000000000000000003 /* ForkPanelBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0200000000000000000002 /* ForkPanelBridge.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -971,6 +976,10 @@
 		BD0100000000000000000003 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Resources/InfoPlist.xcstrings; sourceTree = "<group>"; };
 		BD0100000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Config/Info.plist; sourceTree = "<group>"; };
 		BD010000000000000000000E /* ForkUpdateServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkUpdateServiceTests.swift; sourceTree = "<group>"; };
+		BD0200000000000000000002 /* ForkPanelBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkPanelBridge.swift; sourceTree = "<group>"; };
+		BD0200000000000000000102 /* ForkStripZones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkStripZones.swift; sourceTree = "<group>"; };
+		BD0200000000000000000202 /* ForkPanelIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkPanelIntegrationTests.swift; sourceTree = "<group>"; };
+		BD0200000000000000000302 /* ForkPanelIntegration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkPanelIntegration.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1023,8 +1032,19 @@
 				A00000000000000000000024 /* Entry */,
 				A00000000000000000000025 /* Composition */,
 				A00000000000000000000026 /* Scenes */,
+				BD0200000000000000000401 /* ForkBridge */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		BD0200000000000000000401 /* ForkBridge */ = {
+			isa = PBXGroup;
+			children = (
+				BD0200000000000000000002 /* ForkPanelBridge.swift */,
+				BD0200000000000000000302 /* ForkPanelIntegration.swift */,
+				BD0200000000000000000102 /* ForkStripZones.swift */,
+			);
+			path = ForkBridge;
 			sourceTree = "<group>";
 		};
 		A00000000000000000000024 /* Entry */ = {
@@ -1509,6 +1529,7 @@
 				A00000000000000000008040 /* AppSettingsStoreTests.swift */,
 				D10000000000000000000007 /* SettingsCoordinatorTests.swift */,
 				BD010000000000000000000E /* ForkUpdateServiceTests.swift */,
+				BD0200000000000000000202 /* ForkPanelIntegrationTests.swift */,
 				D10000000000000000000009 /* AccessoryWindowPresentationTests.swift */,
 				D10000000000000000000042 /* StripContextMenuZoneTests.swift */,
 				E9D000000000000000000033 /* DockHeightDragSessionTests.swift */,
@@ -1859,6 +1880,9 @@
 					D20000000000000000000009 /* ChipSnapshotter.swift in Sources */,
 					D20000000000000000000068 /* StripBlockLanding.swift in Sources */,
 					A00000000000000000001046 /* PanelCoordinator.swift in Sources */,
+				BD0200000000000000000101 /* ForkStripZones.swift in Sources */,
+				BD0200000000000000000001 /* ForkPanelBridge.swift in Sources */,
+				BD0200000000000000000301 /* ForkPanelIntegration.swift in Sources */,
 					B10000000000000000000122 /* TaskbarScreenOrchestrator.swift in Sources */,
 					A00000000000000000001041 /* DockStripView.swift in Sources */,
 					A00000000000000000009D01 /* WindowTitleTooltip.swift in Sources */,
@@ -2126,6 +2150,8 @@
 				D20000000000000000000017 /* SettingsCoordinatorTests.swift in Sources */,
 				BD010000000000000000000C /* SparkleUpdateService.swift in Sources */,
 				BD010000000000000000000D /* ForkUpdateServiceTests.swift in Sources */,
+				BD0200000000000000000201 /* ForkPanelIntegrationTests.swift in Sources */,
+				BD0200000000000000000003 /* ForkPanelBridge.swift in Sources */,
 				D20000000000000000000019 /* AccessoryWindowPresentationTests.swift in Sources */,
 				D20000000000000000000043 /* StripContextMenuZoneTests.swift in Sources */,
 				E9D000000000000000002033 /* DockHeightDragSessionTests.swift in Sources */,

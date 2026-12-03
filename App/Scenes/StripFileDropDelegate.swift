@@ -42,6 +42,7 @@ struct StripFileDropDelegate: DropDelegate {
     let currentGhostIndex: () -> Int?
     let currentFrozenWidth: () -> CGFloat?
     let currentStripRect: () -> CGRect
+    var integratedDrawer: ForkIntegratedDrawerButton?
 
     /// The target the latest hover callback resolved, read by `StripDropBadgeOverlay` right after it
     /// forwards the same callback. Main thread only. An orphan `dropUpdated` after a drop can leave it
@@ -59,7 +60,13 @@ struct StripFileDropDelegate: DropDelegate {
     }
 
     private func route(_ info: DropInfo, isApplicationDrag: Bool) -> StripDropRouting.Target {
-        StripDropRouting.route(location: info.location,
+        let strip = currentStripRect()
+        let anchor = integratedDrawer.map { drawer in
+            let frame = drawer.anchor()
+            return CGRect(x: frame.minX - strip.minX, y: strip.maxY - frame.maxY,
+                          width: frame.width, height: frame.height)
+        }
+        return StripDropRouting.route(location: info.location,
                                isApplicationDrag: isApplicationDrag,
                                isTrashItemDrag: DragPasteboardInspector.containsOnlyTrashItems(),
                                shelfFrame: shelfFrame(),
@@ -69,7 +76,7 @@ struct StripFileDropDelegate: DropDelegate {
                                headSlack: headSlack,
                                pinEdgeFraction: DragPasteboardInspector.pinsFolders()
                                    ? StripDropRouting.folderPinEdgeFraction : 0,
-                               openGap: openFolderGap)
+                               openGap: openFolderGap, integratedDrawer: anchor)
     }
 
     private func reportGhost(_ target: StripDropRouting.Target, _ info: DropInfo) {
@@ -174,7 +181,11 @@ struct StripFileDropDelegate: DropDelegate {
             }
             let applications = split.keepApplications.compactMap(DragPasteboardInspector.applicationURL)
             if !applications.isEmpty {
-                onCommitApplications(applications, location)
+                if target == .drawer {
+                    integratedDrawer?.onDrop(applications)
+                } else {
+                    onCommitApplications(applications, location)
+                }
             }
             if let files = split.files {
                 onCommit(files.target, files.urls)

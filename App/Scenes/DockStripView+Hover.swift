@@ -115,6 +115,9 @@ extension DockStripView {
     /// PreferenceKey，从来不合并进 `chipFrames`）。
     func taskbarMenuZoneClaims(atScreen global: CGPoint) -> Bool {
         guard let point = stripPoint(from: global) else { return false }
+        if forkLayout != nil && allStripChipFrames().isEmpty {
+            return CGRect(origin: .zero, size: stripRootScreenRect.size).contains(point)
+        }
         return StripContextMenuZone.claims(
             point: point,
             chipFrames: allStripChipFrames(),
@@ -127,7 +130,7 @@ extension DockStripView {
     func resizeGripZoneClaims(atScreen global: CGPoint) -> Bool {
         // A make-way gap reports no card frame, so it reads as an empty gap here — and right after a
         // drop the pointer rests in it until the landed card arrives, flashing the ▲▼ cursor.
-        guard externalDropGhost == nil else { return false }
+        guard externalDropGhost == nil, integratedDrawer?.anchor().contains(global) != true else { return false }
         guard let point = stripPoint(from: global) else { return false }
         return StripContextMenuZone.gripClaims(
             point: point,

@@ -803,7 +803,7 @@ extension PanelCoordinator {
             // While items fly the fan reaches down over the bar: it lets the bar have its clicks,
             // and a transparent panel above the bar's top takes the rest as clicks outside.
             panel.ignoresMouseEvents = true
-            let barTop = dock.frame.maxY - Self.shadowPadding
+            let barTop = dock.frame.maxY - dockShadowInset
             let catcherFrame = CGRect(x: flightFrame.minX, y: max(flightFrame.minY, barTop),
                                       width: flightFrame.width, height: flightFrame.maxY - max(flightFrame.minY, barTop))
             if catcherFrame.height > 0 {

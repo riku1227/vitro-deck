@@ -1,4 +1,5 @@
 import AppKit
+import ForkKit
 import OSLog
 import SwiftUI
 import UniformTypeIdentifiers
@@ -16,6 +17,7 @@ struct DrawerCapsuleButton: View {
     @EnvironmentObject var settingsStore: AppSettingsStore
     /// 拖卡进抽屉的投放反馈：手指压在投放区时胶囊放大 + 高亮描边。
     @EnvironmentObject var dragController: DragController
+    @Environment(\.forkSurfaceMaterial) private var forkMaterial
     @Environment(\.colorScheme) private var colorScheme
     private var theme: DockThemeTokens { .resolved(for: colorScheme) }
     /// 右键胶囊 → 弹钨极菜单。胶囊是设置的**主要后路入口**：它恒在、位置固定、尺寸等于面板高度，
@@ -108,7 +110,8 @@ struct DrawerCapsuleButton: View {
         .dockPanelRim(cornerRadius: DockShape.panelCornerRadius * dockScale,
                       style: theme.panelRimStyle,
                       lineWidth: theme.panelRimLineWidth,
-                      usesLiquidGlass: usesLiquidGlass)
+                      usesLiquidGlass: usesLiquidGlass,
+                      visible: forkMaterial != .opaque)
         // 拖卡悬到胶囊上：**微微发光 + 极轻微放大**（去掉原来生硬的白圈描边,owner 2026-06-21）。
         // The glow is a sibling beside the glass, never a `.shadow` around it: even a clear,
         // zero-radius shadow lands as a CALayer shadow on the glass's host layer, the suspected

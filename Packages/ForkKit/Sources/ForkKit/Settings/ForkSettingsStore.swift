@@ -24,6 +24,7 @@ public final class ForkSettingsStore: ObservableObject {
     @Published private var snapshot: Snapshot
 
     public var settings: ForkFeatureSettings { snapshot.settings }
+    public var changes: AnyPublisher<ForkFeatureSettings, Never> { $snapshot.map(\.settings).eraseToAnyPublisher() }
     public var settingsGeneration: UInt64 { snapshot.generation }
 
     public init(defaults: UserDefaults = .standard) {

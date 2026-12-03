@@ -1,4 +1,5 @@
 import AppKit
+import ForkKit
 import OSLog
 import SwiftUI
 import UniformTypeIdentifiers
@@ -43,6 +44,8 @@ struct ChipView: View {
     /// 见 `EnvironmentValues.isDragCarrierSnapshot`：拍副本时不画圆点、不烘投影。
     @Environment(\.isDragCarrierSnapshot) private var isDragCarrierSnapshot
     @Environment(\.chipPillUsesGlass) private var pillUsesGlass
+    @Environment(\.forkCardRadius) private var forkCardRadius
+    @Environment(\.forkSurfaceMaterial) private var forkSurfaceMaterial
     @Environment(\.displayScale) private var displayScale
     /// A height drag is a new icon size every tick: reuse the rendered bitmap until it ends.
     @Environment(\.isPanelHeightResizing) private var isPanelHeightResizing
@@ -215,7 +218,7 @@ struct ChipView: View {
     /// 逐帧插值的范围就到这里为止，理由见 `multiWindowChip` 里的注释。
     private var pillEmphasisBackground: some View {
         ChipHoverProgress(progress: showsHover ? 1 : 0) { progress in
-            let shape = RoundedRectangle(cornerRadius: 10 * scale, style: .continuous)
+            let shape = RoundedRectangle(cornerRadius: forkCardRadius ?? 10 * scale, style: .continuous)
             // 悬停进度的诊断采样点必须留在这里——它要的就是逐帧的 progress
             //（`DOCK_CHIP_ANIM_TRACE=1`，默认关）。
             let _ = ChipAnimationTrace.record(
@@ -225,7 +228,11 @@ struct ChipView: View {
                 isTapPressed: isTapPressed,
                 showsHover: showsHover
             )
-            if #available(macOS 26.0, *), pillUsesGlass, let glass = theme.chipPillGlass {
+            if forkCardRadius != nil {
+                let highlight = isFrontWindow ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.08 * progress)
+                shape.fill(highlight)
+                    .overlay(shape.strokeBorder(Color.accentColor.opacity(isFrontWindow ? 0.4 : 0), lineWidth: 0.5))
+            } else if #available(macOS 26.0, *), pillUsesGlass, let glass = theme.chipPillGlass {
                 // The glass itself never changes per frame; only the lift over it animates.
                 shape
                     .fill(Color.clear)
@@ -333,6 +340,7 @@ struct ChipView: View {
 
     private func titleLabel(_ title: String, color: Color) -> some View {
         WindowChipTitleLabel(title: title, color: color, scale: scale, sizing: labelSizing, chipID: item.id)
+            .modifier(ForkClearGlassLegibility(material: forkSurfaceMaterial))
     }
 
     // MARK: - Shared Icon

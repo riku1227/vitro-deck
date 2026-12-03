@@ -154,8 +154,12 @@ struct PanelHeightResizeModifier: ViewModifier {
 final class ManualPanelHost {
     let contentView: NSView
 
-    init(contentView: NSView, in panel: NSPanel) {
+    init(contentView: NSView, in panel: NSPanel, surface: NSView? = nil) {
         self.contentView = contentView
+        if let surface {
+            panel.contentView = surface
+            return
+        }
 
         let initialSize = panel.contentView?.bounds.size
             ?? panel.contentRect(forFrameRect: panel.frame).size

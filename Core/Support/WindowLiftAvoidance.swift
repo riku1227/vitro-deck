@@ -10,6 +10,7 @@ struct WindowLiftAvoidanceContext: Equatable {
     let visibleCGFrame: CGRect
     /// Flip reference between CG/AX top-left and AppKit bottom-left coordinates.
     let primaryScreenHeight: CGFloat
+    var usesFloatingReservation = false
 }
 
 /// “最大化窗口避让任务栏”的纯几何、节奏和会话决策。

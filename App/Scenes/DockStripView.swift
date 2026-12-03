@@ -1,4 +1,5 @@
 import AppKit
+import ForkKit
 import OSLog
 import SwiftUI
 import UniformTypeIdentifiers
@@ -21,6 +22,8 @@ struct DockStripView: View {
     /// （背景窗口建成功才为 true），**显式传入、没有默认值**：同 `scale` / `hoverStyle`，
     /// 漏传是编译错误。不要退回读全局静态量 —— SwiftUI 观察不到它，面板拆除后会读到旧值。
     let usesLiquidGlass: Bool
+    let forkLayout: ForkPanelBridge?
+    let integratedDrawer: ForkIntegratedDrawerButton?
     /// 本条任务条在 `DragController` 里的表面身份（多屏 ③④ 下每块屏一条、内容相同，见
     /// `DragController.activeStripSurfaceID`）。**显式传入、无默认值**：漏传就是两条同时写回落点。
     let stripSurfaceID: String
@@ -41,7 +44,10 @@ struct DockStripView: View {
     /// 当前尺寸档位派生的面板几何与缩放系数。**条内不写裸尺寸数字**——凡是随任务条一起
     /// 放大缩小的值都乘 `dockScale`；发丝线（分隔线宽、描边）保持 1pt 不缩。
     private var metrics: PanelLayoutMetrics { settingsStore.dockPanelHeight.metrics }
-    var dockScale: CGFloat { settingsStore.dockPanelHeight.scale }
+    var dockScale: CGFloat {
+        guard forkLayout != nil else { return settingsStore.dockPanelHeight.scale }
+        return DrawerAnchorPolicy.slotSide(barHeight: metrics.panelHeight) / ChipPillMetrics.chipHeight
+    }
     /// 任务条圆角。**玻璃态与毛玻璃态同一个值** —— 几何只有 `DockPanelHeight.metrics` /
     /// `DockShape` 一个来源，换底板材质不改尺寸（否则高度缩放失效，`scale` 的定义
     /// 就是 `panelHeight / 54`）。
@@ -209,72 +215,85 @@ struct DockStripView: View {
         // 任何一个 `@Published` 变化都会打翻整条。默认关，`DOCK_HOVER_TRACE=1` 才记。
         let _ = HoverTrace.stripBody(items: projection.entries.count, surface: stripSurfaceID)
         return ZStack {
-            // macOS 26 的 Liquid Glass 由统一底板接管；默认关闭，旧系统与未开关时仍是原毛玻璃。
-            DockPanelBackdrop(theme: theme,
-                              cornerRadius: taskbarCornerRadius,
-                              usesLiquidGlass: usesLiquidGlass,
-                              matchesDockRefraction: true)
+            if forkLayout == nil {
+                // macOS 26 的 Liquid Glass 由统一底板接管；默认关闭，旧系统与未开关时仍是原毛玻璃。
+                DockPanelBackdrop(theme: theme,
+                                  cornerRadius: taskbarCornerRadius,
+                                  usesLiquidGlass: usesLiquidGlass,
+                                  matchesDockRefraction: true)
 
-            // 玻璃厚度感：材质之上、内容之下。**默认关**，`DOCK_PANEL_THICKNESS=1` 才开
-            //（未验收的效果一律 opt-in，见 DockEffectSwitches）。深色则两层保险都不画，
-            // 整层不进视图树，保证深色逐像素冻结。
-            // 原生玻璃有真的边缘处理，这层「假厚度」叠上去没有意义，玻璃态一律不画。
-            if theme.drawsEffectiveThickness && !usesLiquidGlass {
-                theme.panelThicknessLayer(cornerRadius: taskbarCornerRadius)
+                // 玻璃厚度感：材质之上、内容之下。**默认关**，`DOCK_PANEL_THICKNESS=1` 才开
+                //（未验收的效果一律 opt-in，见 DockEffectSwitches）。深色则两层保险都不画，
+                // 整层不进视图树，保证深色逐像素冻结。
+                // 原生玻璃有真的边缘处理，这层「假厚度」叠上去没有意义，玻璃态一律不画。
+                if theme.drawsEffectiveThickness && !usesLiquidGlass && forkSurfaceMaterial != .opaque {
+                    theme.panelThicknessLayer(cornerRadius: taskbarCornerRadius)
+                }
             }
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .center, spacing: Style.chipSpacing * dockScale) {
-                    ForEach(projection.entries) { entry in
-                        chipWithReorder(entry, projection: projection)
-                            .transition(landingEntryIDs.contains(entry.id)
-                                        ? Self.droppedAppLandingTransition
-                                        : Self.entryTransition)
+            Group {
+                if let forkLayout, let integratedDrawer {
+                    let entries = projection.entries.filter {
+                        if case .divider = $0 { return false }
+                        return true
+                    }
+                    ForkStripZones(
+                        bridge: forkLayout, barHeight: metrics.panelHeight,
+                        left: stripRow(entries.filter(Self.isLeftZoneEntry), projection: projection, spacing: stripChipSpacing),
+                        center: stripRow(entries.filter { !Self.isLeftZoneEntry($0) }, projection: projection, spacing: stripChipSpacing),
+                        drawer: integratedDrawer,
+                        drawerDropTargeted: externalDropTarget == .drawer
+                    )
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        stripRow(projection.entries, projection: projection, spacing: stripChipSpacing)
+                            .padding(.horizontal, Style.chipContentInset * dockScale)
+                            .frame(height: metrics.panelHeight)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: taskbarCornerRadius, style: .continuous))
+                    .compatLeadingScrollAnchor()
+                    .mask(alignment: .center) {
+                        HStack(spacing: 0) {
+                            LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                                .frame(width: Style.edgeFadeWidth * dockScale)
+                            Color.black
+                            LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                                .frame(width: Style.edgeFadeWidth * dockScale)
+                        }
                     }
                 }
-                .padding(.horizontal, Style.chipContentInset * dockScale)
-                .frame(height: metrics.panelHeight)
-                // An app gap opening / moving / closing takes the panel's curve too: the bar grows and
-                // re-centres with it (`onAppGapPresenceChange`).
-                .animation(frames.renderedCollapsed != dragController.stripSlotCollapsed
-                               || frames.renderedAppGhost != appDropGhost
-                               ? .easeInOut(duration: DrawerAnimation.duration)          // 合拢 / 重开：跟面板走
-                               : .spring(response: 0.28, dampingFraction: 0.82),         // 让位：签收过的弹簧
-                           value: projection.layoutKeys)
-                // 标签变长变短的宽度动画在 `ChipView.titleLabel` 的盒子上（`LabelBoxWidthDriver` 逐帧改
-                // 真实布局宽，邻卡随之重排）；这一层只负责通知面板开始逐帧跟随，外加起步探针。
-                // 同一轮更新里让面板起步（理由见 `onLabelWidthChange`）。探针行留着：和面板那侧
-                // `relayout` 的时间戳对着看，差值就是内容与底板起步相差多少（`DOCK_HOVER_TRACE=1`）。
-                .onChange(of: projection.labelTitleByChipID) { newTitles in
-                    HoverTrace.action("labelChange", phase: "swiftui")
-                    let titled = Set(projection.layoutKeys.filter { $0.form == .multi }.map(\.id))
-                    var starting: [String: CGFloat] = [:]
-                    for id in titled {
-                        guard let new = newTitles[id], let old = renderedLabelTitles[id], new != old else { continue }
-                        let from = ChipPillMetrics.labelWidth(title: old, scale: dockScale, sizing: settingsStore.chipLabelSizing)
-                        if from != ChipPillMetrics.labelWidth(title: new, scale: dockScale, sizing: settingsStore.chipLabelSizing) { starting[id] = from }
-                    }
-                    renderedLabelTitles = newTitles
-                    if !starting.isEmpty { onLabelWidthChange(starting) }
-                }
-                .onAppear { renderedLabelTitles = projection.labelTitleByChipID }
-                .environment(\.labelBoxWidthTick, onLabelBoxWidthTick)
-                .environment(\.chipPillUsesGlass, usesLiquidGlass)
             }
-            .clipShape(RoundedRectangle(cornerRadius: taskbarCornerRadius, style: .continuous))
-            .compatLeadingScrollAnchor()
-            .mask(alignment: .center) {
-                HStack(spacing: 0) {
-                    LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: Style.edgeFadeWidth * dockScale)
-                    Color.black
-                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: Style.edgeFadeWidth * dockScale)
+            // An app gap opening / moving / closing takes the panel's curve too: the bar grows and
+            // re-centres with it (`onAppGapPresenceChange`).
+            .animation(frames.renderedCollapsed != dragController.stripSlotCollapsed
+                           || frames.renderedAppGhost != appDropGhost
+                           ? .easeInOut(duration: DrawerAnimation.duration)          // 合拢 / 重开：跟面板走
+                           : .spring(response: 0.28, dampingFraction: 0.82),         // 让位：签收过的弹簧
+                       value: projection.layoutKeys)
+            // 标签变长变短的宽度动画在 `ChipView.titleLabel` 的盒子上（`LabelBoxWidthDriver` 逐帧改
+            // 真实布局宽，邻卡随之重排）；这一层只负责通知面板开始逐帧跟随，外加起步探针。
+            // 同一轮更新里让面板起步（理由见 `onLabelWidthChange`）。探针行留着：和面板那侧
+            // `relayout` 的时间戳对着看，差值就是内容与底板起步相差多少（`DOCK_HOVER_TRACE=1`）。
+            .onChange(of: projection.labelTitleByChipID) { newTitles in
+                HoverTrace.action("labelChange", phase: "swiftui")
+                let titled = Set(projection.layoutKeys.filter { $0.form == .multi }.map(\.id))
+                var starting: [String: CGFloat] = [:]
+                for id in titled {
+                    guard let new = newTitles[id], let old = renderedLabelTitles[id], new != old else { continue }
+                    let from = ChipPillMetrics.labelWidth(title: old, scale: dockScale, sizing: settingsStore.chipLabelSizing)
+                    if from != ChipPillMetrics.labelWidth(title: new, scale: dockScale, sizing: settingsStore.chipLabelSizing) { starting[id] = from }
                 }
+                renderedLabelTitles = newTitles
+                if !starting.isEmpty { onLabelWidthChange(starting) }
             }
+            .onAppear { renderedLabelTitles = projection.labelTitleByChipID }
+            .environment(\.labelBoxWidthTick, onLabelBoxWidthTick)
+            .environment(\.chipPillUsesGlass, forkLayout == nil && !protectsClearLegibility && usesLiquidGlass)
             .overlay(alignment: .topLeading) {
-                WheelScrollInterceptorRepresentable()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if forkLayout == nil {
+                    WheelScrollInterceptorRepresentable()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
             // 右键任务条底板弹钨极菜单。
             //
@@ -308,15 +327,17 @@ struct DockStripView: View {
             cornerRadius: taskbarCornerRadius,
             style: theme.panelRimStyle(highlighted: false),
             lineWidth: theme.panelRimLineWidth(highlighted: false),
-            usesLiquidGlass: usesLiquidGlass
+            usesLiquidGlass: usesLiquidGlass,
+            visible: forkLayout == nil && forkSurfaceMaterial != .opaque
         )
         // 外部拖放悬停期冻住条宽（理由见 `frozenStripWidth`）。**必须在下面那层
         // `.coordinateSpace(name: "strip")` 之前**：坐标空间视图的宽度因此在整段悬停里恒定，
         // `chipFrames` 与 `onDrop` 的落点仍然同源，挂载层一个字没动。
         // `nil` 时不套任何 frame——平时完全按自然宽度走，非拖放路径零影响。
-        .frame(width: frozenStripWidth)
+        .frame(width: forkLayout == nil ? frozenStripWidth : nil)
         // 跨面板后，被拖的卡片改由 DragController 的全屏载体面板绘制（不再画在任务条 overlay 上 —
         // 任务条窗口只有 92pt 高，自绘 overlay 会被裁掉，飘不出去）。这里只保留"让出空位"的原位隐藏。
+        .contentShape(Rectangle())
         .coordinateSpace(name: "strip")
         // 外部文件拖入（系统拖放目的地）：**必须挂在定义 "strip" coordinateSpace 的同一层**——
         // DropDelegate 的 location 要与 folderChipFrames/shelfFrame 同源,挂到 .padding(shadowPadding)
@@ -337,7 +358,7 @@ struct DockStripView: View {
                 guard ghost.zone == .folder else { return nil }
                 return StripDropRouting.OpenFolderGap(
                     insertIndex: ghost.insertIndex,
-                    width: (ChipPillMetrics.cardWidth + Style.chipSpacing) * dockScale)
+                    width: ChipPillMetrics.cardWidth * dockScale + stripChipSpacing)
             },
             onHoverBegan: { externalDropHoverBegan($0) },
             onHoverMoved: { externalDropHoverMoved($0) },
@@ -353,7 +374,8 @@ struct DockStripView: View {
             },
             currentGhostIndex: { externalDropGhost?.insertIndex },
             currentFrozenWidth: { frozenStripWidth },
-            currentStripRect: { stripRootScreenRect }
+            currentStripRect: { stripRootScreenRect },
+            integratedDrawer: integratedDrawer
         ))
         // No cursor badge over the Trash, a folder's pin slot or an app drag. **Must be an `.overlay` directly after `.onDrop`**: AppKit
         // gives the drag to the topmost registered view, and `.background` here lands below SwiftUI's.
@@ -393,10 +415,10 @@ struct DockStripView: View {
         // 落地阴影住在窗口的 20pt 透明边里，玻璃态同样走这条 —— 曾经试过改画到背景窗口的
         // 图层上，但那个窗口的 frame 正好等于底板，阴影画在窗口外会被整个裁掉。
         .dockShadow(theme.stripShadow,
-                    visible: DockLiquidGlassConfiguration.stripShadowVisible(
+                    visible: forkLayout == nil && DockLiquidGlassConfiguration.stripShadowVisible(
                         usesLiquidGlass: usesLiquidGlass,
                         usesSystemVariant: DockGlassPresentation.usesSystemVariant))
-        .padding(PanelCoordinator.shadowPadding)
+        .padding(forkLayout == nil ? PanelCoordinator.shadowPadding : 0)
         // 抽屉图标拖到任务条上：进任务条区即转正成窗口卡、跟光标整块实时让位（镜像 DrawerView 的全局鼠标驱动）。
         // 消息区的重排/释放同样由全局鼠标驱动——重排会挪动被拖 chip,SwiftUI 会取消原手势,
         // 不能依赖 chip 自己的 .onChanged（同抽屉教训,owner 2026-06-22 / Codex 评审 P1-4）。
@@ -529,6 +551,31 @@ struct DockStripView: View {
     }
 
     /// 正在拖动的文件夹 chip path（nil = 没有）。拖动中原位隐藏成空位,副本由载体面板画。
+    private var stripChipSpacing: CGFloat {
+        if forkLayout == nil { return Style.chipSpacing * dockScale }
+        return metrics.panelHeight < 48 ? 4 : 6
+    }
+
+    private func stripRow(_ entries: [StripEntry], projection: StripProjection, spacing: CGFloat) -> some View {
+        HStack(alignment: .center, spacing: spacing) {
+            ForEach(entries) { entry in
+                chipWithReorder(entry, projection: projection)
+                    .transition(landingEntryIDs.contains(entry.id) ? Self.droppedAppLandingTransition : Self.entryTransition)
+            }
+        }
+    }
+
+    private static func isLeftZoneEntry(_ entry: StripEntry) -> Bool {
+        switch entry {
+        case .pinnedFolder, .shelf, .trash: return true
+        case let .externalDropGhost(key): return key == "folder"
+        default: return false
+        }
+    }
+
+    @Environment(\.forkSurfaceMaterial) private var forkSurfaceMaterial
+    private var protectsClearLegibility: Bool { forkSurfaceMaterial == .liquidGlass(.clear) }
+
     private var draggingFolderPath: String? {
         guard ownsActiveDrag else { return nil }
         if let p = dragController.hiddenSlotPayload, p.source == .folder { return p.id }
@@ -872,7 +919,7 @@ struct DockStripView: View {
         // capsule out from under the pointer.
         guard !dc.isOverStashZone else { return }
         let box = StripPointerBox.classify(pointer: dc.globalLocation, stripRect: stripRootScreenRect,
-                                           rightReach: metrics.capsuleGap + metrics.capsuleWidth,
+                                           rightReach: forkLayout == nil ? metrics.capsuleGap + metrics.capsuleWidth : 0,
                                            profile: .stripPresence)
         if box.enter {
             dc.noteStripEntered(surfaceID: stripSurfaceID, displayUUID: displayUUID)
@@ -894,9 +941,11 @@ struct DockStripView: View {
         // 右侧容差伸到胶囊外缘的理由见 `StripPointerBox`（对抽屉来源的载荷胶囊没有别的语义，
         // 它的投放区只有任务条面板，并进来不会和收纳打架）。
         let box = StripPointerBox.classify(pointer: g, stripRect: r,
-                                           rightReach: metrics.capsuleGap + metrics.capsuleWidth,
+                                           rightReach: forkLayout == nil ? metrics.capsuleGap + metrics.capsuleWidth : 0,
                                            profile: .drawerConversion)
-        let enter = box.enter, clearlyOut = box.clearlyOut
+        let overIntegratedDrawer = integratedDrawer?.anchor().contains(g) == true
+        let enter = box.enter && !overIntegratedDrawer
+        let clearlyOut = box.clearlyOut || overIntegratedDrawer
         if HoverTrace.isEnabled {
             HoverTrace.drawerToStrip(x: g.x, y: g.y, strip: r, enter: enter, clearlyOut: clearlyOut,
                                      mode: "\(currentDrawerDragOutMode(bid, projection: projection))",

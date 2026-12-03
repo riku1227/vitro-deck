@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import Combine
+import ForkKit
 import QuartzCore
 import SwiftUI
 import os
@@ -8,8 +9,23 @@ import os
 // PanelCoordinator · 面板建立：任务条 / 玻璃底板 / 胶囊三块常驻面板的创建、配置与首帧呈现。
 // 2026-09-05 从 PanelCoordinator.swift 按 extension 拆出，只搬不改。
 extension PanelCoordinator {
-    func setupDockPanel() {
-        let screen = resolvedPinnedScreen() ?? NSScreen.main ?? NSScreen.screens[0]
+    func installForkResidentPanels(on preferredScreen: NSScreen? = nil) {
+        guard let screen = preferredScreen ?? resolvedPinnedScreen() ?? NSScreen.main ?? NSScreen.screens.first else { return }
+        residentPanels.install(
+            appearance: forkPanel.appearance,
+            makeDock: { makeDockPanel(on: screen) },
+            makeCapsule: makeCapsulePanel,
+            makeBackground: {
+                guard let frame = dockPanel?.frame,
+                      let (panel, view) = makeTaskbarGlassBackground(contentPanelFrame: frame) else { return nil }
+                dockGlassBackgroundView = view
+                return panel
+            }
+        )
+    }
+
+    private func makeDockPanel(on screen: NSScreen) -> NSPanel {
+        let appearance = forkPanel.appearance
         let s = screen.frame
         let legacyInitialFrame = NSRect(
             x: s.minX,
@@ -18,18 +34,21 @@ extension PanelCoordinator {
             height: windowHeight
         )
 
-        let glassBackground = makeTaskbarGlassBackground(contentPanelFrame: legacyInitialFrame)
-        let usesLiquidGlass = glassBackground != nil
+        let initialFrame = appearance.fullWidth ? forkPanel.frame(on: screen, barHeight: layoutMetrics.panelHeight) : legacyInitialFrame
+        let usesLiquidGlass: Bool
+        if case .liquidGlass = appearance.material { usesLiquidGlass = true } else { usesLiquidGlass = false }
 
         // 内容窗口**始终**用含 20pt 阴影透明边的 frame，玻璃态也不例外：落地阴影住在那里，
         // 而且投放区/弹簧区/「鼠标还在条上」这些判定全都按「窗口 frame 减 shadowPadding」
         // 换算（`dragDropZones` / `springZone` / `isMouseOutsideInteractivePanels`）。
         // 缩窗口会让这一整批坐标一起错位。
-        let panel = makeFloatingPanel(contentRect: legacyInitialFrame, usesLiquidGlass: usesLiquidGlass)
+        let panel = makeFloatingPanel(contentRect: initialFrame, usesLiquidGlass: usesLiquidGlass)
         configurePanel(panel, backgroundColor: NSColor(white: 1.0, alpha: 0.0), appliesLevelOverride: true)
 
         let hosting = NSHostingView(rootView: DockStripView(
             usesLiquidGlass: usesLiquidGlass,
+            forkLayout: appearance.fullWidth ? forkPanel : nil,
+            integratedDrawer: appearance.fullWidth ? integratedDrawerButton() : nil,
             stripSurfaceID: stripSurfaceID,
             displayUUID: fixedUnitDisplayUUID,
             folderPopupPresence: folderPopupPresence,
@@ -71,19 +90,21 @@ extension PanelCoordinator {
             onAppGapPresenceChange: { [weak self] in
                 DispatchQueue.main.async { self?.relayout(animated: true) }
             }
-        ).environmentObject(runtime).environmentObject(drawerStore).environmentObject(messagingStore).environmentObject(badgeStore).environmentObject(stripOrderStore).environmentObject(pinnedFolderStore).environmentObject(folderCoverStore).environmentObject(shelfStore).environmentObject(dragController).environmentObject(keptAppStore).environmentObject(runningApplicationStore).environmentObject(appMembershipController).environmentObject(settingsStore).environmentObject(displayTopologyStore)
+        )
+            .environment(\.forkSurfaceMaterial, appearance.material)
+            .environmentObject(runtime).environmentObject(drawerStore).environmentObject(messagingStore).environmentObject(badgeStore).environmentObject(stripOrderStore).environmentObject(pinnedFolderStore).environmentObject(folderCoverStore).environmentObject(shelfStore).environmentObject(dragController).environmentObject(keptAppStore).environmentObject(runningApplicationStore).environmentObject(appMembershipController).environmentObject(settingsStore).environmentObject(displayTopologyStore)
             .modifier(PanelHeightResizeModifier(presentation: heightResizePresentation)))
         hosting.autoresizingMask = [.width, .height]
         // Prevent NSHostingView from adding its own opaque background over the blur
         hosting.wantsLayer = true
         hosting.layer?.backgroundColor = NSColor(white: 1.0, alpha: 0.0).cgColor
-        dockContentHost = ManualPanelHost(contentView: hosting, in: panel)
-        dockPanel = panel
-
-        if let (backgroundPanel, backgroundView) = glassBackground {
-            dockGlassBackgroundPanel = backgroundPanel
-            dockGlassBackgroundView = backgroundView
-        }
+        let surface = appearance.fullWidth ? GlassSurfaceContainer.host(
+            hosting, frame: NSRect(origin: .zero, size: initialFrame.size),
+            material: appearance.material,
+            cornerRadius: TaskbarGeometryPolicy.Tokens(barHeight: layoutMetrics.panelHeight).outerRadius
+        ) : nil
+        dockContentHost = ManualPanelHost(contentView: hosting, in: panel, surface: surface)
+        return panel
     }
 
     private func makeTaskbarGlassBackground(
@@ -133,11 +154,8 @@ extension PanelCoordinator {
         if DockGlassPresentation.configuration.requestedWindowBlurRadius != nil {
             _ = TEDockGlassSetWindowBackgroundBlurRadius(background.windowNumber, 0)
         }
-        background.contentView = nil
-        background.orderOut(nil)
-        background.close()
+        residentPanels.removeBackground()
         dockGlassBackgroundView = nil
-        dockGlassBackgroundPanel = nil
     }
 
     func orderDockSurfaceFront() {
@@ -222,7 +240,7 @@ extension PanelCoordinator {
         }
     }
 
-    func setupCapsulePanel() {
+    private func makeCapsulePanel() -> NSPanel {
         let panel = makeFloatingPanel(
             contentRect: NSRect(origin: .zero,
                                 size: CGSize(width: capsuleWidth + Self.shadowPadding * 2,
@@ -241,6 +259,7 @@ extension PanelCoordinator {
                 onDropApplications: { [weak self] urls in self?.stashDroppedApplications(urls, placement: .front) },
                 onExternalDragHover: { [weak self] over in self?.externalDragHover(.capsule, over) }
             )
+                .environment(\.forkSurfaceMaterial, forkPanel.appearance.material)
                 .environmentObject(runtime)
                 .environmentObject(drawerStore)
                 .environmentObject(messagingStore)
@@ -254,22 +273,15 @@ extension PanelCoordinator {
         hosting.wantsLayer = true
         hosting.layer?.backgroundColor = NSColor(white: 1.0, alpha: 0.0).cgColor
         capsuleContentHost = ManualPanelHost(contentView: hosting, in: panel)
-        capsulePanel = panel
+        return panel
     }
 
     /// 两个常驻面板先在隐藏态完成 SwiftUI 布局和目标 frame 提交，再一起显示。
     /// 这样首个可见 frame 已经是业务几何，不给 HostingView 的自然尺寸留下窗口级中间态。
     func presentInitialPanels() {
-        guard let dock = dockPanel, let capsule = capsulePanel else { return }
-        dock.layoutIfNeeded()
-        capsule.layoutIfNeeded()
-        relayout(animated: false)
-        orderDockSurfaceFront()
-        capsule.orderFrontRegardless()
+        residentPanels.present(layout: { relayout(animated: false) }, orderDock: orderDockSurfaceFront)
     }
 
-    /// `usesLiquidGlass` 由调用方显式传：`setupDockPanel` 里玻璃底板刚建好、还没赋给
-    /// `dockGlassBackgroundPanel`，此时读计算属性会错判成「无玻璃」建出普通面板。
     func makeFloatingPanel(contentRect: NSRect, usesLiquidGlass: Bool) -> NonConstrainingPanel {
         let styleMask: NSWindow.StyleMask = [.borderless, .nonactivatingPanel]
         return usesLiquidGlass
@@ -288,6 +300,7 @@ extension PanelCoordinator {
         panel.collectionBehavior = PanelCollectionBehavior.standard
         panel.isFloatingPanel = true
         if appliesLevelOverride, let level = Self.panelLevelOverride { panel.level = level }
+        panel.isReleasedWhenClosed = false
         panel.isMovable = false
         panel.isOpaque = false
         panel.backgroundColor = backgroundColor

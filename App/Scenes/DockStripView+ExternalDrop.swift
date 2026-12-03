@@ -17,7 +17,7 @@ extension DockStripView {
             frozenStripWidth = stripRootScreenRect.width
         }
         let trashMinX = settingsStore.showTrash && frames.trashFrame != .zero ? frames.trashFrame.minX : nil
-        let measured = stripRootScreenRect == .zero ? nil
+        let measured = forkLayout != nil || stripRootScreenRect == .zero ? nil
             : (frames.folderChipFrames.values.map(\.minX) + [trashMinX].compactMap { $0 }).min()
                 .map { stripRootScreenRect.minX + $0 }
         frames.dropRightZoneScreenMinX = StripDropRouting.dropRightZoneBoundary(
@@ -47,6 +47,7 @@ extension DockStripView {
         externalDropGeneration &+= 1
         externalDropWatchdog?.invalidate()
         externalDropWatchdog = nil
+        if externalDropTarget == .drawer { integratedDrawer?.onHover(false) }
         externalDropTarget = nil
         if isLanding, externalDropGhost != nil {
             // 交接期的兜底就上在这一处，而不是落定路径深处：`performDrop` 在这之后还有
@@ -176,6 +177,9 @@ extension DockStripView {
     /// → 移动/静止悬停都不会误清;一旦拖放结束却没给收尾回调（dropUpdated 停），Timer 到点即清遗留高亮。
     /// generation 仍匹配才清,避免已入队的旧 Timer 误清新拖放。只动 `externalDropTarget`,不碰抽屉 unstash 高亮。
     func setExternalDropTarget(_ target: StripDropRouting.Target) {
+        if (externalDropTarget == .drawer) != (target == .drawer) {
+            integratedDrawer?.onHover(target == .drawer)
+        }
         externalDropTarget = target
         externalDropGeneration &+= 1
         externalDropWatchdog?.invalidate()
@@ -183,6 +187,7 @@ extension DockStripView {
         let timer = Timer(timeInterval: 0.35, repeats: false) { _ in
             guard externalDropGeneration == gen else { return }
             externalDropHoverActive = false
+            if externalDropTarget == .drawer { integratedDrawer?.onHover(false) }
             externalDropTarget = nil
             externalDropWatchdog = nil
             // 这是「拖放结束却一个收尾回调都没给」那条路径。会话已经死了，
@@ -219,7 +224,7 @@ extension DockStripView {
             // move. An app's gap (mixed drag) is not ours to close — `keepDroppedApplications` does —
             // and neither is the gap of a drag that began hovering before this commit arrived.
             if externalDropGhost?.zone == .folder, !externalDropHoverActive { clearExternalDropGhost() }
-        case .trash, .keepApp, .none:
+        case .trash, .keepApp, .drawer, .none:
             break
         }
     }

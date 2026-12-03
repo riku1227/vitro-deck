@@ -1,4 +1,5 @@
 import AppKit
+import ForkKit
 import OSLog
 import SwiftUI
 import UniformTypeIdentifiers
@@ -16,6 +17,7 @@ import UniformTypeIdentifiers
 ///
 /// 尺寸常量在 `ChipPillMetrics.badge*`，中档与历史字面值逐字相同。
 struct ChipBadgeView: View {
+    @Environment(\.forkSurfaceMaterial) private var forkSurfaceMaterial
     let text: String
     /// 档位系数。**故意不给默认值**——同 `scale` / `hoverStyle` 那条铁律。
     let scale: CGFloat
@@ -38,6 +40,8 @@ struct ChipBadgeView: View {
             // 原生的角标大部分压在图标上，只稍稍探出圆角：卡片 40×54、可见图标方块 32.5，
             // 这个下推量让角标中心正好落在图标右上角内侧。
             .offset(x: 0, y: ChipPillMetrics.badgeTopOffset * scale)
+            .shadow(color: .black.opacity(forkSurfaceMaterial == .liquidGlass(.clear) ? 0.28 : 0),
+                    radius: 2, y: 1)
             .allowsHitTesting(false)
     }
 }

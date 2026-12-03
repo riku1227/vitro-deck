@@ -1,4 +1,5 @@
 import AppKit
+import ForkKit
 import ApplicationServices
 import CoreGraphics
 import Foundation
@@ -845,10 +846,20 @@ final class WindowLiftAvoidanceController {
         guard let state = states[key], let frames = managedFrames[key] else { return false }
         guard acceptObservation(for: key, generation: observationGeneration) else { return true }
 
-        let appKitFrame = WindowLiftAvoidance.appKitFrame(
+        var appKitFrame = WindowLiftAvoidance.appKitFrame(
             fromQuartz: quartzFrame,
             primaryScreenHeight: context.primaryScreenHeight
         )
+        // A small movement of the managed bottom edge keeps the same session. A move or
+        // resize on any other edge still goes through the upstream external-frame decision.
+        let target = frames.targetAppKit
+        if context.usesFloatingReservation, appKitFrame.minY > target.minY,
+           TaskbarGeometryPolicy.overlapsReservation(windowBottom: appKitFrame.minY,
+                                                     reservedTop: target.minY, wasOverlapping: true) {
+            let atBoundary = CGRect(x: appKitFrame.minX, y: target.minY, width: appKitFrame.width,
+                                    height: appKitFrame.maxY - target.minY)
+            if WindowLiftAvoidance.framesMatch(atBoundary, target) { appKitFrame = atBoundary }
+        }
         let classification = WindowLiftAvoidance.frameClassification(
             of: appKitFrame,
             nativeFrame: frames.nativeAppKit,
