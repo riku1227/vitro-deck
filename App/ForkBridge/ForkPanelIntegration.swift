@@ -12,27 +12,23 @@ enum ForkPreferences {
             get: { Double(appSettings.dockPanelHeight.points) },
             set: { appSettings.setDockPanelHeight(DockPanelHeight(clamping: CGFloat($0))) }
         )
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(ForkL10n.string("VitroDeck Extensions"))
-                .font(.headline)
-                .padding(.horizontal, 28)
-            ForkSettingsView(
-                store: store,
-                barHeight: barHeight,
-                barHeightRange: Double(DockPanelHeight.minimum)...Double(DockPanelHeight.maximum),
-                defaultBarHeight: Double(DockPanelHeight.default.points),
-                captureStatus: CGPreflightScreenCaptureAccess,
-                requestCaptureAccess: {
-                    _ = CGRequestScreenCaptureAccess()
-                    ForkPreviewBridge.controller.recheckAfterPermissionRequest()
-                },
-                openCaptureSettings: {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-                        NSWorkspace.shared.open(url)
-                    }
+        return ForkSettingsView(
+            store: store,
+            barHeight: barHeight,
+            barHeightRange: Double(DockPanelHeight.minimum)...Double(DockPanelHeight.maximum),
+            defaultBarHeight: Double(DockPanelHeight.default.points),
+            captureStatus: CGPreflightScreenCaptureAccess,
+            requestCaptureAccess: {
+                _ = CGRequestScreenCaptureAccess()
+                ForkPreviewBridge.controller.recheckAfterPermissionRequest()
+            },
+            openCaptureSettings: {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+                    NSWorkspace.shared.open(url)
                 }
-            )
-        }
+            }
+        )
+        .padding(.bottom, 8)
     }
 }
 

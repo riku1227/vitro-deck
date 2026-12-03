@@ -7,15 +7,20 @@ import Foundation
 /// 纯 Foundation/Combine——测试 target 也编译它，别引 AppKit。
 enum SettingsTab: String, CaseIterable {
     case general
+    case vitroDeck
     case advanced
     case license
     case feedback
     case diagnostics
     case about
 
+    /// Tabs shown in VitroDeck's Settings toolbar (upstream License & Feedback tabs are hidden).
+    static let visibleTabs: [SettingsTab] = [.general, .vitroDeck, .advanced, .diagnostics, .about]
+
     var title: String {
         switch self {
         case .general: return String(localized: "General")
+        case .vitroDeck: return "VitroDeck"
         case .advanced: return String(localized: "Advanced")
         case .license: return String(localized: "License")
         case .feedback: return String(localized: "Feedback")
@@ -27,6 +32,7 @@ enum SettingsTab: String, CaseIterable {
     var symbolName: String {
         switch self {
         case .general: return "gearshape"
+        case .vitroDeck: return "dock.rectangle"
         case .advanced: return "wrench.and.screwdriver"
         case .license: return "key"
         case .feedback: return "paperplane"

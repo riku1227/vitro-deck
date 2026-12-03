@@ -201,7 +201,10 @@ final class DiagnosticSnapshotAssemblyTests: XCTestCase {
 @MainActor
 final class DiagnosticSessionTests: XCTestCase {
     func testTabOrderAndSymbol() {
-        XCTAssertEqual(SettingsTab.allCases, [.general, .advanced, .license, .feedback, .diagnostics, .about])
+        XCTAssertEqual(SettingsTab.allCases, [.general, .vitroDeck, .advanced, .license, .feedback, .diagnostics, .about])
+        XCTAssertEqual(SettingsTab.visibleTabs, [.general, .vitroDeck, .advanced, .diagnostics, .about])
+        XCTAssertEqual(SettingsTab.vitroDeck.symbolName, "dock.rectangle")
+        XCTAssertEqual(SettingsTab.vitroDeck.title, "VitroDeck")
         XCTAssertEqual(SettingsTab.diagnostics.symbolName, "stethoscope")
         XCTAssertEqual(SettingsTab.diagnostics.title, String(localized: "Diagnostics"))
     }

@@ -45,6 +45,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         if feedbackDraft.includesDiagnostics, diagnostics.report == nil, !diagnostics.collectionFailed {
             diagnostics.collect(using: collectDiagnostics)
         }
+        if !SettingsTab.visibleTabs.contains(tabState.selected) {
+            tabState.selected = .general
+        }
         if tabState.selected == .diagnostics { diagnostics.loadIssues() }
         if let closedFrame {
             window.setFrame(closedFrame, display: false)
@@ -102,6 +105,18 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             .sink { [weak self] _ in
                 DispatchQueue.main.async {
                     guard self?.tabState.selected == .feedback else { return }
+                    self?.resizeToFitKeepingTopEdge()
+                }
+            }
+            .store(in: &sessionSubscriptions)
+
+        ForkPreferences.store.changes
+            .map(\.previewMode)
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                DispatchQueue.main.async {
+                    guard self?.tabState.selected == .vitroDeck else { return }
                     self?.resizeToFitKeepingTopEdge()
                 }
             }
@@ -266,7 +281,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
 extension SettingsWindowController: NSToolbarDelegate {
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        SettingsTab.allCases.map { NSToolbarItem.Identifier($0.rawValue) }
+        SettingsTab.visibleTabs.map { NSToolbarItem.Identifier($0.rawValue) }
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
