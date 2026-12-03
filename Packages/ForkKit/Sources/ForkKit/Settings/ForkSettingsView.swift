@@ -6,13 +6,23 @@ public struct ForkSettingsView: View {
     @ObservedObject private var store: ForkSettingsStore
     @State private var captureAllowed = false
 
+    private let barHeight: Binding<Double>?
+    private let barHeightRange: ClosedRange<Double>
+    private let defaultBarHeight: Double
     private let captureStatus: () -> Bool
     private let requestCaptureAccess: () -> Void
     private let openCaptureSettings: () -> Void
 
-    public init(store: ForkSettingsStore, captureStatus: @escaping () -> Bool,
+    public init(store: ForkSettingsStore,
+                barHeight: Binding<Double>? = nil,
+                barHeightRange: ClosedRange<Double> = 32...120,
+                defaultBarHeight: Double = 54,
+                captureStatus: @escaping () -> Bool,
                 requestCaptureAccess: @escaping () -> Void, openCaptureSettings: @escaping () -> Void) {
         self.store = store
+        self.barHeight = barHeight
+        self.barHeightRange = barHeightRange
+        self.defaultBarHeight = defaultBarHeight
         self.captureStatus = captureStatus
         self.requestCaptureAccess = requestCaptureAccess
         self.openCaptureSettings = openCaptureSettings
@@ -48,6 +58,23 @@ public struct ForkSettingsView: View {
     @ViewBuilder
     private var layoutControls: some View {
         Toggle(ForkL10n.string("Full-width floating dock"), isOn: binding(\.fullWidthFloatingEnabled))
+        if let barHeight {
+            HStack {
+                Slider(value: barHeight, in: barHeightRange, step: 1) {
+                    Text(ForkL10n.string("Bar height"))
+                }
+                Text(String(format: ForkL10n.string("%@ pt"),
+                            barHeight.wrappedValue.formatted(.number.precision(.fractionLength(0)))))
+                    .monospacedDigit()
+                    .fixedSize()
+                if abs(barHeight.wrappedValue - defaultBarHeight) >= 0.5 {
+                    Button(ForkL10n.string("Reset")) {
+                        barHeight.wrappedValue = defaultBarHeight
+                    }
+                    .controlSize(.small)
+                }
+            }
+        }
         margin("Horizontal margin", key: \.horizontalMargin, range: 8...16)
         margin("Bottom margin", key: \.bottomMargin, range: 6...12)
     }

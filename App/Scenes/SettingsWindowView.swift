@@ -64,7 +64,7 @@ struct SettingsWindowContent: View {
             case .general:
                 VStack(spacing: 0) {
                     generalPane
-                    ForkPreferences.settingsView
+                    ForkPreferences.settingsView(appSettings: store)
                 }
             case .advanced: advancedPane
             case .license: licensePane

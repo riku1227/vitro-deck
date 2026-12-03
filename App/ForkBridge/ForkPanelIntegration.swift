@@ -7,13 +7,20 @@ import SwiftUI
 enum ForkPreferences {
     static let store = ForkSettingsStore()
 
-    static var settingsView: some View {
-        VStack(alignment: .leading, spacing: 0) {
+    static func settingsView(appSettings: AppSettingsStore) -> some View {
+        let barHeight = Binding<Double>(
+            get: { Double(appSettings.dockPanelHeight.points) },
+            set: { appSettings.setDockPanelHeight(DockPanelHeight(clamping: CGFloat($0))) }
+        )
+        return VStack(alignment: .leading, spacing: 0) {
             Text(ForkL10n.string("VitroDeck Extensions"))
                 .font(.headline)
                 .padding(.horizontal, 28)
             ForkSettingsView(
                 store: store,
+                barHeight: barHeight,
+                barHeightRange: Double(DockPanelHeight.minimum)...Double(DockPanelHeight.maximum),
+                defaultBarHeight: Double(DockPanelHeight.default.points),
                 captureStatus: CGPreflightScreenCaptureAccess,
                 requestCaptureAccess: {
                     _ = CGRequestScreenCaptureAccess()
