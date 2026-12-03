@@ -233,6 +233,59 @@ extension ForkPanelIntegrationTests {
         XCTAssertFalse(controller.isVisible)
     }
 
+    func testSelfProcessWindowActivateFromBackgroundQueueRunsSafelyOnMainThread() {
+        var window: NSWindow!
+        var windowNumber: Int = 0
+        let setup = expectation(description: "setup self window")
+        DispatchQueue.main.async {
+            let created = NSWindow(contentRect: CGRect(x: 100, y: 100, width: 240, height: 140),
+                                   styleMask: [.titled, .closable, .miniaturizable],
+                                   backing: .buffered, defer: false)
+            created.title = "VitroDeck Self-Window Regression"
+            created.orderBack(nil)
+            window = created
+            windowNumber = created.windowNumber
+            setup.fulfill()
+        }
+        wait(for: [setup], timeout: 5)
+        defer {
+            DispatchQueue.main.async { window.close() }
+        }
+
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let windowID = WindowID(rawValue: "self-\(windowNumber)")
+        let appID = AppID(rawValue: "com.sorabana.vitro-deck")
+        let record = WindowRecord(
+            id: windowID,
+            appID: appID,
+            pid: pid,
+            bundleIdentifier: "com.sorabana.vitro-deck",
+            title: "VitroDeck Self-Window Regression",
+            bounds: CGRect(x: 100, y: 100, width: 240, height: 140),
+            status: .inactive,
+            cgWindowID: windowNumber > 0 ? CGWindowID(windowNumber) : nil
+        )
+        let snapshot = DockSnapshot(
+            windows: [windowID: record],
+            orderedWindowIDs: [windowID]
+        )
+        let request = PlatformActionRequest(kind: .activateWindow, windowID: windowID)
+
+        let executed = expectation(description: "background self-window activate")
+        var result = false
+        DispatchQueue.global(qos: .userInitiated).async {
+            result = PlatformActionExecutor().execute(
+                request,
+                snapshot: snapshot,
+                forcedMinimizedPrior: false,
+                onHandoffActivePrediction: nil
+            )
+            executed.fulfill()
+        }
+        wait(for: [executed], timeout: 5)
+        XCTAssertTrue(result)
+    }
+
     @MainActor
     private func previewHost(lease: @escaping (Bool) -> Void) -> PreviewPanelController.Host {
         .init(lease: lease, isCurrent: { _ in true }, capabilities: { _ in [.activate, .minimize, .close] },

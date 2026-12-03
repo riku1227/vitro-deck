@@ -818,7 +818,13 @@ struct AccessibilityWindowActionExecutor {
         guard postSkyLightWindowFocus(pid: pid, windowID: windowID) else {
             return false
         }
-        _ = AXUIElementPerformAction(element, kAXRaiseAction as CFString)
+        if pid == ProcessInfo.processInfo.processIdentifier, !Thread.isMainThread {
+            DispatchQueue.main.async {
+                _ = AXUIElementPerformAction(element, kAXRaiseAction as CFString)
+            }
+        } else {
+            _ = AXUIElementPerformAction(element, kAXRaiseAction as CFString)
+        }
         return true
     }
 
@@ -957,6 +963,13 @@ struct PlatformActionExecutor {
 
         if request.kind == .hideApp || request.kind == .quitApp {
             return executeAppFallback(request: request, record: record)
+        }
+
+        // Calling AXUIElementPerformAction on a window owned by our own process from a background
+        // queue causes HIServices to short-circuit IPC and invoke AppKit's -[NSWindow makeKeyAndOrderFront:]
+        // synchronously on the calling thread, tripping NSWMWindowCoordinator's main-thread assertion.
+        if record.pid == ProcessInfo.processInfo.processIdentifier {
+            return executeSelfProcessWindowAction(kind: request.kind, record: record)
         }
 
         let isFinderWindow = FinderWindowRules.isFinder(bundleIdentifier: record.bundleIdentifier)
@@ -1199,6 +1212,48 @@ struct PlatformActionExecutor {
             if switches.chipProbeEnabled {
                 Self.chipProbeLogger.info("postactivate-background-fallback pid=\(targetPID, privacy: .public) activated=\(activated, privacy: .public)")
             }
+        }
+    }
+
+    @discardableResult
+    private func executeSelfProcessWindowAction(
+        kind: PlatformActionRequest.ActionKind,
+        record: WindowRecord
+    ) -> Bool {
+        let performOnMain: @MainActor () -> Bool = {
+            guard let app = NSApp else { return false }
+            let targetWindow: NSWindow? = if let cgID = record.cgWindowID {
+                app.windows.first { $0.windowNumber == Int(cgID) }
+                    ?? app.windows.first { $0.title == record.title && !($0 is NSPanel) }
+            } else {
+                app.windows.first { $0.title == record.title && !($0 is NSPanel) }
+            }
+            guard let window = targetWindow else { return false }
+            switch kind {
+            case .activateWindow:
+                if window.isMiniaturized {
+                    window.deminiaturize(nil)
+                }
+                app.activate(ignoringOtherApps: true)
+                window.makeKeyAndOrderFront(nil)
+                return true
+            case .minimizeWindow:
+                if !window.isMiniaturized {
+                    window.miniaturize(nil)
+                }
+                return true
+            case .closeWindow:
+                window.performClose(nil)
+                return true
+            default:
+                return false
+            }
+        }
+        if Thread.isMainThread {
+            return MainActor.assumeIsolated(performOnMain)
+        }
+        return DispatchQueue.main.sync {
+            MainActor.assumeIsolated(performOnMain)
         }
     }
 
