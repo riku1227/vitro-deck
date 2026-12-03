@@ -55,6 +55,7 @@ struct LauncherChip: View {
     /// 一变 true 就清按压缩放：重排会挪动它、SwiftUI 取消按压手势，`isTapPressed` 只能靠 1s
     /// 看门狗复位，落地显形时可能还是 0.93——和以 1.0 停稳的载体差一截。理由同 `ChipView.slotHidden`。
     var slotHidden: Bool = false
+    var suppressesTitleHelp = false
     /// 悬停反馈按住（只有 `.selfTracked` 的抽屉需要）：刚落定、指针还没动的那一格
     /// （`DragController.hoverHoldPayload`）以及正被拎着的那一格。`.onHover` 在格子透明期间照样
     /// 为 true，不按住的话落地显形那一刻就直接是 1.10——安静档「落位抖动」在抽屉里的形态。
@@ -165,7 +166,7 @@ struct LauncherChip: View {
             }
         )
         .nativeContextMenu { buildLauncherMenu() }
-        .help(displayName)
+        .forkTitleHelp(displayName, suppressed: suppressesTitleHelp)
         // 格子一空就清按压（理由见 `slotHidden`）。图标此刻透明，这次回弹没人看得见。
         .onChange(of: slotHidden) { hidden in
             if hidden, isTapPressed { isTapPressed = false }

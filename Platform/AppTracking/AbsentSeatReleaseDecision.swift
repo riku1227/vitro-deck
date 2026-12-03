@@ -162,6 +162,11 @@ struct LiveAbsentSeatProber: AbsentSeatProbing {
         )
     }
 
+    static func confirmsOtherDesktop(for windowID: CGWindowID) -> Bool {
+        guard let spaces = spaceIDs(of: windowID), !spaces.isEmpty, let current = currentSpaceIDs(requireComplete: true) else { return false }
+        return current.isDisjoint(with: spaces)
+    }
+
     // Own SkyLight loading rather than `WindowSpaceMembershipReader` / `ManagedSpaceLayoutReader`:
     // those live in `FullscreenIntentMonitor.swift`, which the test target does not compile.
     private typealias MainConnectionIDFn = @convention(c) () -> Int32
@@ -189,12 +194,13 @@ struct LiveAbsentSeatProber: AbsentSeatProbing {
     }
 
     /// Every display's current Space.
-    private static func currentSpaceIDs() -> Set<Int>? {
+    private static func currentSpaceIDs(requireComplete: Bool = false) -> Set<Int>? {
         guard let symbols, let displays = symbols.managed(symbols.cid) as? [[String: Any]] else { return nil }
         let ids = displays.compactMap { display -> Int? in
             guard let current = display["Current Space"] as? [String: Any] else { return nil }
             return (current["ManagedSpaceID"] as? Int) ?? (current["id64"] as? Int)
         }
-        return ids.isEmpty ? nil : Set(ids)
+        guard !ids.isEmpty, !requireComplete || ids.count == displays.count else { return nil }
+        return Set(ids)
     }
 }

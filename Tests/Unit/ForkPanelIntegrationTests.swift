@@ -123,3 +123,133 @@ final class ForkPanelIntegrationTests: XCTestCase {
         }, makeCapsule: panel, makeBackground: panel)
     }
 }
+
+extension ForkPanelIntegrationTests {
+    func testPreviewCloseAfterRecordResolutionNeverOperatesOnSimilarSibling() {
+        struct AXCandidate {
+            let identity: StrictPreviewAXIdentity
+            let title = "Same title"
+            let bounds = CGRect(x: 10, y: 10, width: 300, height: 200)
+        }
+        let a = AXCandidate(identity: .init(pid: 200, windowID: 41))
+        let b = AXCandidate(identity: .init(pid: 200, windowID: 42))
+        var windows = [a, b]
+        let target = windows[0].identity
+        XCTAssertEqual(a.title, b.title)
+        XCTAssertEqual(a.bounds, b.bounds)
+        var calls: [StrictPreviewAXIdentity] = []
+        let performed = StrictPreviewAXIdentity.perform(target, resolve: {
+            windows.removeFirst()
+            return windows.first
+        }, identify: { $0.identity }, act: {
+            calls.append($0.identity)
+            return true
+        })
+        XCTAssertFalse(performed)
+        XCTAssertTrue(calls.isEmpty)
+    }
+
+    @MainActor
+    func testDelayedDetachCannotReleaseThePreviewOrLeaseOnAnotherScreen() {
+        _ = NSApplication.shared
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let store = ForkSettingsStore(defaults: defaults)
+        let pointer = CGPoint(x: 160, y: 120)
+        let controller = PreviewPanelController(store: store, pointerLocation: { pointer })
+        let a = UUID()
+        let b = UUID()
+        var leaseA = false
+        var leaseB = false
+        controller.attach(a, host: previewHost { leaseA = $0 })
+        controller.attach(b, host: previewHost { leaseB = $0 })
+        defer { controller.detach(b, screenID: 2) }
+
+        XCTAssertTrue(controller.openFromKeyboard(previewCandidate(screenID: 1, at: pointer), from: a, restoreFocus: {}))
+        XCTAssertTrue(leaseA)
+        XCTAssertTrue(controller.openFromKeyboard(previewCandidate(screenID: 2, at: pointer), from: b, restoreFocus: {}))
+        XCTAssertFalse(leaseA)
+        XCTAssertTrue(leaseB)
+        controller.detach(a, screenID: 1)
+        controller.detach(b, screenID: 1)
+        XCTAssertEqual(controller.ownerScreenID, 2)
+        XCTAssertTrue(controller.isVisible)
+        XCTAssertTrue(leaseB)
+
+        store.update { $0.previewMode = .off }
+        XCTAssertNil(controller.ownerScreenID)
+        XCTAssertFalse(controller.isVisible)
+        XCTAssertFalse(leaseB)
+    }
+
+    @MainActor
+    func testKeyboardPreviewReturnsFocusAndPointerPreviewStaysNonKey() async throws {
+        let app = NSApplication.shared
+        let origin = PreviewTestTaskbar(contentRect: CGRect(x: 100, y: 100, width: 160, height: 80),
+                                        styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        origin.becomesKeyOnlyIfNeeded = true
+        origin.isReleasedWhenClosed = false
+        let originatingButton = NSButton(title: "Window", target: nil, action: nil)
+        origin.contentView = originatingButton
+        origin.makeKeyAndOrderFront(nil)
+        origin.makeFirstResponder(originatingButton)
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
+        let store = ForkSettingsStore(defaults: defaults)
+        store.update { $0.openDelayMs = 150 }
+        let pointer = CGPoint(x: 160, y: 120)
+        let controller = PreviewPanelController(store: store, pointerLocation: { pointer })
+        let host = UUID()
+        controller.attach(host, host: previewHost { _ in })
+        defer { controller.detach(host, screenID: 1); origin.close() }
+        let candidate = previewCandidate(screenID: 1, at: pointer)
+        controller.hover(candidate, from: host)
+        let deadline = ProcessInfo.processInfo.systemUptime + 2
+        while !controller.isVisible && ProcessInfo.processInfo.systemUptime < deadline {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertTrue(controller.isVisible)
+        XCTAssertFalse(controller.isKey)
+        XCTAssertTrue(origin.isKeyWindow)
+        XCTAssertTrue(controller.openFromKeyboard(candidate, from: host) {
+            origin.makeKey()
+            origin.makeFirstResponder(originatingButton)
+        })
+        let panel = try XCTUnwrap(app.windows.first { $0.isKeyWindow && $0 !== origin })
+        let first = try XCTUnwrap(panel.firstResponder as? NSButton)
+        XCTAssertEqual(first.accessibilityLabel(), String(format: ForkL10n.string("Show %@"), "Window"))
+        let tab = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                timestamp: 0, windowNumber: panel.windowNumber, context: nil,
+                                                characters: "\t", charactersIgnoringModifiers: "\t",
+                                                isARepeat: false, keyCode: 48))
+        panel.sendEvent(tab)
+        XCTAssertEqual((panel.firstResponder as? NSButton)?.accessibilityLabel(),
+                       String(format: ForkL10n.string("Minimize %@"), "Window"))
+        let escape = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                   timestamp: 0, windowNumber: panel.windowNumber, context: nil,
+                                                   characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+                                                   isARepeat: false, keyCode: 53))
+        panel.sendEvent(escape)
+        XCTAssertTrue(origin.isKeyWindow)
+        XCTAssertTrue(origin.firstResponder === originatingButton)
+        XCTAssertFalse(controller.isVisible)
+    }
+
+    @MainActor
+    private func previewHost(lease: @escaping (Bool) -> Void) -> PreviewPanelController.Host {
+        .init(lease: lease, isCurrent: { _ in true }, capabilities: { _ in [.activate, .minimize, .close] },
+              perform: { _, _ in true })
+    }
+
+    private func previewCandidate(screenID: UInt32, at pointer: CGPoint) -> PreviewCandidate {
+        let frame = CGRect(x: pointer.x - 30, y: pointer.y - 12, width: 60, height: 25)
+        let geometry = PreviewAnchor(screenID: screenID, screenFrame: frame.insetBy(dx: -800, dy: -500),
+                                     barFrame: frame.insetBy(dx: -200, dy: -4), itemFrame: frame, scale: 2,
+                                     level: NSWindow.Level.floating.rawValue)
+        let window = PreviewWindow(identity: .init(windowID: 41, pid: 200, trackerGeneration: "window"),
+                                   title: "Window", status: nil)
+        return PreviewCandidate(subject: .init(id: "chip", appName: "App", windowCount: 1, windows: [window]), anchor: geometry)
+    }
+}
+
+private final class PreviewTestTaskbar: NSPanel {
+    override var canBecomeKey: Bool { true }
+}

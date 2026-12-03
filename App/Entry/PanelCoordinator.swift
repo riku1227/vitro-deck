@@ -125,6 +125,7 @@ final class PanelCoordinator: NSObject {
     /// 这就是打开设置的唯一后路。
     var onRequestTaskbarMenu: ((NSEvent, NSView) -> Void)?
     let forkPanel: ForkPanelBridge
+    var forkPreview: ForkPreviewAttachment?
     let residentPanels = ForkResidentPanels()
     var dockPanel: NSPanel? { residentPanels.dock }
     var dockGlassBackgroundPanel: NSPanel? { residentPanels.background }
@@ -494,6 +495,7 @@ final class PanelCoordinator: NSObject {
         fullscreenSpaceIntentTimer?.invalidate()
         fullscreenSpaceIntentVerdictTimer?.invalidate()
         MainActor.assumeIsolated {
+            forkPreview?.detach()
             forkPanel.detach()
             dismissWindowTitleTooltip()
             tearDownTaskbarGlassBackground()
@@ -535,6 +537,8 @@ final class PanelCoordinator: NSObject {
         StripProjectionRegistry.shared.remove(surface: stripSurfaceID)
         guard !isSuspendedForPermissionLoss else { return }
         isSuspendedForPermissionLoss = true
+        forkPreview?.detach()
+        forkPreview = nil
         forkPanel.detach()
         cancelSpringTimers()
         externalDragSpring = .init()

@@ -64,6 +64,7 @@ struct ChipView: View {
     /// 和以 1.0 停稳的载体差一截（owner 2026-08-19「落位抖动」的成分之一）。卡藏着时清，
     /// 显形时必是 1.0。默认 `false` 是正确的省略语义（不拖动的卡不需要它），同 `badgeText`。
     var slotHidden: Bool = false
+    var suppressesTitleHelp = false
     /// 点击确认脉冲：与状态无关的按压回弹。激活「已可见」窗口在亮/暗轴上零变化,
     /// 没有它就"毫无反应"（owner 2026-07-06）。纯视图层信号,永不喂 planner/frontmost 轴（AGENTS）。
     /// 声明式 .animation(value:) 驱动（LauncherChip 僵尸动画教训:禁 repeatForever+复位）。
@@ -209,7 +210,7 @@ struct ChipView: View {
             onEvent: recordPressEvent
         )
         .nativeContextMenu { buildChipMenu() }
-        .help(capturedFullTitle)
+        .forkTitleHelp(capturedFullTitle, suppressed: suppressesTitleHelp)
     }
 
     // MARK: - Labeled chip
@@ -335,7 +336,7 @@ struct ChipView: View {
         .nativeContextMenu { buildChipMenu() }
         // 标签在 140pt 处截断，而这张卡上的标题还去掉了应用名后缀——完整标题只剩这一个出口。
         // （悬停气泡不算：它显示的是应用名，而且新装用户默认是 `.quiet`、根本没有气泡。）
-        .help(capturedFullTitle)
+        .forkTitleHelp(capturedFullTitle, suppressed: suppressesTitleHelp)
     }
 
     private func titleLabel(_ title: String, color: Color) -> some View {

@@ -361,6 +361,7 @@ extension PanelCoordinator {
               lastActiveApplicationPID == request.pid else {
             return
         }
+        forkPreview?.interrupt(.lifecycle)
         fullscreenIntentGeneration &+= 1
         let generation = fullscreenIntentGeneration
         fullscreenProbeGeneration &+= 1
@@ -459,6 +460,7 @@ extension PanelCoordinator {
               !visibilityState.hideReasons.contains(.fullscreen) else {
             return
         }
+        forkPreview?.interrupt(.lifecycle)
         fullscreenIntentGeneration &+= 1
         let generation = fullscreenIntentGeneration
         fullscreenSpaceIntentGeneration = generation

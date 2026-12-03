@@ -19,6 +19,7 @@ struct AppEntry {
     /// Pass B 折叠判定第二级用它兜住「成员历史被 dock 重启清零」的缺口；每轮从活信号重建，
     /// 不依赖持久化。判定用上一轮的池（最小化爆发瞬间所有标签涌进 AX，本轮现算会是空的）。
     var shadowTabCgIDs: Set<CGWindowID> = []
+    var backgroundTabTitles: [CGWindowID: String] = [:]
     /// 这个 app 的窗口最后在哪块屏（display UUID）。窗口全关后「在运行但没窗口」的兜底卡落在这儿
     ///（多屏 ④：有圆点的图标只在一条上，owner 2026-09-02）；把那张卡拖到另一块屏的条上也写这里
     ///（`noteNoWindowHome`）。会话内记忆，不持久化；nil → 投影层落主屏。
@@ -397,6 +398,7 @@ final class AppTracker: ObservableObject {
     /// cgID 会被系统复用：窗口真销毁时立刻从所有座位历史(formerCgIDs)和影子标签池里清除该
     /// cgID，防止它复用到新窗口后被成员/影子池折叠误吸。跨 pid 清（cgID 全局唯一、复用不认进程）。
     private func purgeFromSeatHistories(_ cgID: CGWindowID) {
+        var removedTab = false
         for pid in appOrder {
             guard var app = apps[pid] else { continue }
             var touched = false
@@ -404,9 +406,14 @@ final class AppTracker: ObservableObject {
             for wid in app.windowOrder where app.windowsByID[wid]?.formerCgIDs.contains(cgID) == true {
                 app.windowsByID[wid]?.formerCgIDs.remove(cgID)
                 touched = true
+                removedTab = true
             }
-            if touched { apps[pid] = app }
+            if touched {
+                app.backgroundTabTitles.removeValue(forKey: cgID)
+                apps[pid] = app
+            }
         }
+        if removedTab { rebuildSnapshot(onScreenCGIDs: lastOnScreenCGIDs) }
     }
 
     /// 「同 pid + 逐像素相同 frame」键。物理座位据此认领"切标签顶替"的新当前标签：同一物理窗口的
@@ -997,10 +1004,20 @@ final class AppTracker: ObservableObject {
         }
 
         let hadSeats = !app.windowOrder.isEmpty
+        let previousTabs = trackedBackgroundTabs(in: app)
+        let formerIDs = Set(newByID.values.flatMap(\.formerCgIDs)).subtracting(newOrder)
+        var tabTitles = app.backgroundTabTitles.filter { formerIDs.contains($0.key) }
+        for (id, seat) in app.windowsByID where formerIDs.contains(id) {
+            tabTitles[id] = seat.title
+        }
+        for (id, tab) in eligibleByCgID where formerIDs.contains(id) {
+            if let title = tab.title, !title.isEmpty { tabTitles[id] = title }
+        }
+        app.backgroundTabTitles = tabTitles
         app.windowOrder = newOrder
         app.windowsByID = newByID
         apps[pid] = app
-        let changed = seatSignature(app) != before
+        let changed = seatSignature(app) != before || previousTabs != trackedBackgroundTabs(in: app)
         // Last seat gone → ask (with retries) whether the process is still `.regular`; a menu-bar
         // app that flipped back to `.accessory` must not keep projecting an `app-*` fallback chip.
         if hadSeats, newOrder.isEmpty { scheduleNonRegularEviction(pid: pid) }
@@ -2757,6 +2774,23 @@ final class AppTracker: ObservableObject {
 
     // MARK: - Snapshot Building
 
+    /// Only include live history with one known owner. A separately tracked window or an
+    /// ambiguous historical member must never also appear as a selectable background tab.
+    private func trackedBackgroundTabs(in app: AppEntry) -> [CGWindowID: [WindowRecord.BackgroundTab]] {
+        var owners: [CGWindowID: [CGWindowID]] = [:]
+        for seat in app.windowsByID.values {
+            for id in seat.formerCgIDs where app.windowsByID[id] == nil && !isTombstoned(id) {
+                owners[id, default: []].append(seat.cgWindowID)
+            }
+        }
+        var tabs: [CGWindowID: [WindowRecord.BackgroundTab]] = [:]
+        for id in owners.keys.sorted() {
+            guard let owner = owners[id], owner.count == 1 else { continue }
+            tabs[owner[0], default: []].append(.init(windowID: id, title: app.backgroundTabTitles[id] ?? ""))
+        }
+        return tabs
+    }
+
     private func rebuildSnapshot(onScreenCGIDs: Set<CGWindowID>? = nil) {
         // Read frontmost PID once; passed to windowStatus to determine active highlight
         let frontmostPID = currentFrontmostPID()
@@ -2809,6 +2843,7 @@ final class AppTracker: ObservableObject {
                 // 单座位模型：一个座位 = 一个物理窗口 = 一张卡。卡片稳定身份 = 座位 token（不随
                 // 当前标签 cgID 变）；动作落点 = 当前 activeCgID。可见性直接用座位状态（当前标签
                 // 离开 AX 即被新标签顶替，不会留陈旧 min；真最小化座位标 isMinimized）。
+                let backgroundTabs = trackedBackgroundTabs(in: app)
                 for cgID in app.windowOrder {
                     guard let seat = app.windowsByID[cgID] else { continue }
                     let id = WindowID(rawValue: "cgw-\(cgID)")
@@ -2825,6 +2860,7 @@ final class AppTracker: ObservableObject {
                         groupID: seat.token,
                         displayUUID: seat.displayUUID
                     )
+                    windows[id]?.backgroundTabs = backgroundTabs[cgID] ?? []
                     orderedWindowIDs.append(id)
                 }
             }

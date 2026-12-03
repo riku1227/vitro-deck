@@ -156,6 +156,7 @@ enum AllSpacesMembership {
 }
 
 enum EdgeAutoHideInhibitor: Hashable {
+    case hoverPreview
     case dragging
     case drawerOpen
     case folderPopupOpen

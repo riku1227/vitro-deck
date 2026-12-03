@@ -572,6 +572,9 @@
 		BD0200000000000000000101 /* ForkStripZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0200000000000000000102 /* ForkStripZones.swift */; };
 		BD0200000000000000000201 /* ForkPanelIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0200000000000000000202 /* ForkPanelIntegrationTests.swift */; };
 		BD0200000000000000000301 /* ForkPanelIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0200000000000000000302 /* ForkPanelIntegration.swift */; };
+		BD04AB000000000000000001 /* ForkPreviewBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD04AB000000000000000002 /* ForkPreviewBridge.swift */; };
+		BD04BA000000000000000001 /* StrictPreviewAXActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD04BA000000000000000002 /* StrictPreviewAXActions.swift */; };
+		BD04BA000000000000000003 /* StrictPreviewAXActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD04BA000000000000000002 /* StrictPreviewAXActions.swift */; };
 		BD0200000000000000000003 /* ForkPanelBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0200000000000000000002 /* ForkPanelBridge.swift */; };
 /* End PBXBuildFile section */
 
@@ -980,6 +983,8 @@
 		BD0200000000000000000102 /* ForkStripZones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkStripZones.swift; sourceTree = "<group>"; };
 		BD0200000000000000000202 /* ForkPanelIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkPanelIntegrationTests.swift; sourceTree = "<group>"; };
 		BD0200000000000000000302 /* ForkPanelIntegration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkPanelIntegration.swift; sourceTree = "<group>"; };
+		BD04AB000000000000000002 /* ForkPreviewBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForkPreviewBridge.swift; sourceTree = "<group>"; };
+		BD04BA000000000000000002 /* StrictPreviewAXActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrictPreviewAXActions.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1042,6 +1047,8 @@
 			children = (
 				BD0200000000000000000002 /* ForkPanelBridge.swift */,
 				BD0200000000000000000302 /* ForkPanelIntegration.swift */,
+				BD04AB000000000000000002 /* ForkPreviewBridge.swift */,
+				BD04BA000000000000000002 /* StrictPreviewAXActions.swift */,
 				BD0200000000000000000102 /* ForkStripZones.swift */,
 			);
 			path = ForkBridge;
@@ -1883,6 +1890,8 @@
 				BD0200000000000000000101 /* ForkStripZones.swift in Sources */,
 				BD0200000000000000000001 /* ForkPanelBridge.swift in Sources */,
 				BD0200000000000000000301 /* ForkPanelIntegration.swift in Sources */,
+				BD04AB000000000000000001 /* ForkPreviewBridge.swift in Sources */,
+				BD04BA000000000000000001 /* StrictPreviewAXActions.swift in Sources */,
 					B10000000000000000000122 /* TaskbarScreenOrchestrator.swift in Sources */,
 					A00000000000000000001041 /* DockStripView.swift in Sources */,
 					A00000000000000000009D01 /* WindowTitleTooltip.swift in Sources */,
@@ -2151,6 +2160,7 @@
 				BD010000000000000000000C /* SparkleUpdateService.swift in Sources */,
 				BD010000000000000000000D /* ForkUpdateServiceTests.swift in Sources */,
 				BD0200000000000000000201 /* ForkPanelIntegrationTests.swift in Sources */,
+				BD04BA000000000000000003 /* StrictPreviewAXActions.swift in Sources */,
 				BD0200000000000000000003 /* ForkPanelBridge.swift in Sources */,
 				D20000000000000000000019 /* AccessoryWindowPresentationTests.swift in Sources */,
 				D20000000000000000000043 /* StripContextMenuZoneTests.swift in Sources */,

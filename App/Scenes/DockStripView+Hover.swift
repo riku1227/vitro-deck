@@ -106,6 +106,7 @@ extension DockStripView {
               let id = hoveredEntryID,
               let anchor = hoveredAnchor,
               let entry = projection.entries.first(where: { $0.id == id }),
+              previewSubject(for: entry) == nil,
               let title = bubbleTitle(for: entry) else { return nil }
         return WindowTitleTooltipRequest(chipID: id, title: title, anchorVisibleRect: anchor)
     }

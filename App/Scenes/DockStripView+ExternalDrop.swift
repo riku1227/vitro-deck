@@ -9,6 +9,7 @@ extension DockStripView {
     /// 外部拖入高亮的三个生命周期入口 + 看门狗。`externalDropTarget` 只在这一组里改。
     /// dropEntered：一次悬停会话开始 → 允许点亮。
     func externalDropHoverBegan(_ target: StripDropRouting.Target) {
+        forkPreview?.interrupt(.externalDrop, globally: true)
         externalDropHoverActive = true
         // **必须在第一次插空档之前捕获**，否则冻住的是已经被空档撑宽的那个值，环照样成立。
         // 这里是整条悬停会话唯一的起点，所以捕获点只能在这儿。

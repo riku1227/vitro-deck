@@ -205,6 +205,9 @@ enum PanelCollectionBehavior {
 /// 被按成 y=857 = 下方屏可用区顶 949 − 窗口高 92）。我们的面板永远手动精确定位、永不盖菜单栏，故直接
 /// 返回原 frame、不让系统二次约束。
 class NonConstrainingPanel: NSPanel {
+    var allowsTaskbarKeyboardFocus: (() -> Bool)?
+    override var canBecomeKey: Bool { allowsTaskbarKeyboardFocus?() == true || super.canBecomeKey }
+
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
         frameRect
     }

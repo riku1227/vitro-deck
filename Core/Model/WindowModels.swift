@@ -2,6 +2,11 @@ import Foundation
 import CoreGraphics
 
 struct WindowRecord: Hashable, Sendable {
+    struct BackgroundTab: Hashable, Sendable {
+        let windowID: CGWindowID
+        let title: String
+    }
+
     let id: WindowID
     let appID: AppID
     let pid: Int32
@@ -19,6 +24,7 @@ struct WindowRecord: Hashable, Sendable {
     /// 窗口在哪块屏（display UUID，粗粒度归属键；多屏 ④ 按它过滤窗口卡）。nil = 清单读不到位置
     /// （兜底卡、还没读到帧）——落主屏由投影层决定，这里不猜。最小化 / 隐藏期间冻结在最后可见的屏。
     var displayUUID: String?
+    var backgroundTabs: [BackgroundTab] = []
 
     init(
         id: WindowID,

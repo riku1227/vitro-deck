@@ -8,22 +8,27 @@ public enum GlassSurfaceContainer {
         material: GlassAppearancePolicy.Material, cornerRadius: CGFloat
     ) -> NSView {
         if #available(macOS 13, *) { hostingView.sizingOptions = [] }
-        hostingView.frame = CGRect(origin: .zero, size: frame.size)
-        hostingView.autoresizingMask = [.width, .height]
+        return host(hostingView as NSView, frame: frame, material: material, cornerRadius: cornerRadius)
+    }
+
+    static func host(
+        _ contentView: NSView, frame: CGRect,
+        material: GlassAppearancePolicy.Material, cornerRadius: CGFloat
+    ) -> NSView {
+        contentView.frame = CGRect(origin: .zero, size: frame.size)
+        contentView.autoresizingMask = [.width, .height]
 
         if #available(macOS 26, *), case let .liquidGlass(style) = material {
             let glassView = NSGlassEffectView(frame: frame)
             glassView.style = style == .regular ? .regular : .clear
             glassView.tintColor = .windowBackgroundColor.withAlphaComponent(style == .regular ? 0.08 : 0.04)
             glassView.cornerRadius = cornerRadius
-            glassView.contentView = hostingView
+            glassView.contentView = contentView
             return glassView
         }
 
         let surface = backdrop(frame: frame, material: material, cornerRadius: cornerRadius)
-        hostingView.frame = surface.bounds
-        hostingView.autoresizingMask = [.width, .height]
-        surface.addSubview(hostingView)
+        surface.addSubview(contentView)
         return surface
     }
 

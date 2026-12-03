@@ -15,7 +15,10 @@ enum ForkPreferences {
             ForkSettingsView(
                 store: store,
                 captureStatus: CGPreflightScreenCaptureAccess,
-                requestCaptureAccess: { _ = CGRequestScreenCaptureAccess() },
+                requestCaptureAccess: {
+                    _ = CGRequestScreenCaptureAccess()
+                    ForkPreviewBridge.controller.recheckAfterPermissionRequest()
+                },
                 openCaptureSettings: {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
                         NSWorkspace.shared.open(url)

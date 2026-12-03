@@ -5,6 +5,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct DockStripView: View {
+    let forkPreview: ForkPreviewAttachment?
+    @ObservedObject var forkPreviewSettings = ForkPreferences.store
+    @FocusState var previewFocusID: String?
+    @AccessibilityFocusState var previewAccessibilityFocusID: String?
+
     @Environment(\.isTaskbarLayoutChanging) var isTaskbarLayoutChanging
     @EnvironmentObject var runtime: AppRuntime
     @EnvironmentObject var drawerStore: DrawerStore
@@ -406,6 +411,7 @@ struct DockStripView: View {
                 }))
             }
             refreshHoveredEntry(frames: stripHoverFrames, origin: stripRootScreenRect)
+            forkPreview?.pointerMoved(pointer, itemID: hoveredEntryID)
             // Grip-zone hover for the ▲▼ glyph; rides the same ≤60Hz poll, `nil` on leave or while a press is held.
             onInteractiveResize(.hover(pointer.flatMap { resizeGripHoverClaims(atScreen: $0) ? $0 : nil }))
             HoverTrace.pointer(x: pointer?.x ?? -1, chip: hoveredEntryID)
@@ -482,6 +488,7 @@ struct DockStripView: View {
         // 一处推出来，所以锚点漂移 / 应用名变化 / 换档全都自动跟上——每张卡各自补发
         // `.refresh` 的那一套，连同「谁有资格占用这块面板」的守卫，一起没了：
         // 现在只有一个人能发请求，抢不起来。
+        .background(previewInput(in: projection))
         .onChange(of: bubbleRequest(projection: projection)) { request in
             if let request {
                 onWindowTitleTooltipEvent(.update(request))
@@ -491,6 +498,8 @@ struct DockStripView: View {
             bubbleOwnerID = request?.chipID
         }
         .onDisappear {
+            forkPreview?.disconnectInput()
+            forkPreview?.interrupt(.lifecycle)
             StripProjectionRegistry.shared.remove(surface: stripSurfaceID)
             if let previous = bubbleOwnerID { onWindowTitleTooltipEvent(.exit(chipID: previous)) }
             bubbleOwnerID = nil
@@ -1356,8 +1365,10 @@ struct DockStripView: View {
     /// 于是宽缝天然是"什么都不弹"，两边的卡也不会隔着它抢。
     @ViewBuilder
     private func stripEntryView(_ entry: StripEntry, projection: StripProjection) -> some View {
-        stripEntryContent(entry, projection: projection,
-                          hovered: hoveredEntryID == entry.id, entrance: true)
+        previewFocusable(
+            stripEntryContent(entry, projection: projection, hovered: hoveredEntryID == entry.id, entrance: true),
+            entry: entry
+        )
             .modifier(DroppedAppLandingGrow(active: landingEntryIDs.contains(entry.id)))
             .background(
                 GeometryReader { geo in
@@ -1398,7 +1409,8 @@ struct DockStripView: View {
                      showRunningDot: true,
                      pulseNonce: chipPulseNonces[item.id] ?? 0,
                      badgeText: windowBadge,
-                     slotHidden: projection.draggingID == item.id)
+                     slotHidden: projection.draggingID == item.id,
+                     suppressesTitleHelp: previewSubject(for: entry) != nil)
         case .divider:
             Rectangle()
                 .fill(theme.zoneDivider.color)
@@ -1466,7 +1478,8 @@ struct DockStripView: View {
                              isFrontWindow: projection.frontWindowChipIDs.contains(main.id),
                              iconOnly: true, showRunningDot: true,
                              badgeText: badge,
-                             slotHidden: draggingMessagingBundleID == bid)
+                             slotHidden: draggingMessagingBundleID == bid,
+                             suppressesTitleHelp: previewSubject(for: entry) != nil)
                 } else {
                     // 无主窗两态：运行中（关窗/常驻）→ 点击 reopen 主窗；未运行（图标下方无运行点）→ 点击启动。
                     // 统一模型下消息应用也有「在程序坞中保留」勾选（与「取消标记」并存），由纯投影决定。
@@ -1498,6 +1511,7 @@ struct DockStripView: View {
                                  ),
                                  badgeText: badge,
                                  slotHidden: draggingMessagingBundleID == bid,
+                                 suppressesTitleHelp: previewSubject(for: entry) != nil,
                                  onTap: running
                                     ? { Self.messagingFallbackTap(bundleID: bid,
                                                                   hasRealWindow: projection.hasRealWindow(bundleID: bid)) }
@@ -1534,6 +1548,7 @@ struct DockStripView: View {
                 badgeText: projection.badgeEntryIDByBundle[bid] == entry.id
                     ? badgeStore.badgesByBundleID[bid] : nil,
                 slotHidden: projection.draggingID == "app-\(bid)",
+                suppressesTitleHelp: previewSubject(for: entry) != nil,
                 onTap: reopen,
                 onLaunch: { runtime.beginLaunch(bid) }
             )

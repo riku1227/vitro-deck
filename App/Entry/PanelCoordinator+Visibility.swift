@@ -167,6 +167,14 @@ extension PanelCoordinator {
     var isTaskbarMenuOpen: Bool { visibilityState.autoHideInhibitors.contains(.taskbarMenuOpen) }
 
     func setAutoHideInhibitor(_ inhibitor: EdgeAutoHideInhibitor, active: Bool) {
+        if active {
+            switch inhibitor {
+            case .interactiveResize: forkPreview?.interrupt(.resize, globally: true)
+            case .taskbarMenuOpen: forkPreview?.interrupt(.menu, globally: true)
+            case .drawerOpen, .folderPopupOpen: forkPreview?.interrupt(.accessory, globally: true)
+            default: break
+            }
+        }
         let before = visibilityState
         visibilityState.setInhibitor(inhibitor, active: active)
         if visibilityState != before { reconcilePanelVisibility() }

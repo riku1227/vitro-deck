@@ -45,7 +45,13 @@ extension PanelCoordinator {
         let panel = makeFloatingPanel(contentRect: initialFrame, usesLiquidGlass: usesLiquidGlass)
         configurePanel(panel, backgroundColor: NSColor(white: 1.0, alpha: 0.0), appliesLevelOverride: true)
 
+        forkPreview?.detach()
+        let preview = ForkPreviewAttachment(panel: panel, unit: self)
+        forkPreview = preview
+        panel.allowsTaskbarKeyboardFocus = { ForkPreferences.store.settings.previewMode != .off }
+        panel.becomesKeyOnlyIfNeeded = true
         let hosting = NSHostingView(rootView: DockStripView(
+            forkPreview: preview,
             usesLiquidGlass: usesLiquidGlass,
             forkLayout: appearance.fullWidth ? forkPanel : nil,
             integratedDrawer: appearance.fullWidth ? integratedDrawerButton() : nil,
@@ -177,6 +183,7 @@ extension PanelCoordinator {
     }
 
     func orderDockSurfaceOut() {
+        forkPreview?.interrupt(.lifecycle)
         let ordering = DockLiquidGlassPanelLifecyclePlan.ordering(
             isCompositeActive: dockGlassBackgroundPanel != nil,
             shouldShow: false

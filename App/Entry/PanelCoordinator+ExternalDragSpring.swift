@@ -7,6 +7,7 @@ extension PanelCoordinator {
     /// A drop receiver (`DrawerAppDropReceiver` on the capsule or the drawer plate) was entered or
     /// left by a drag carrying an app bundle.
     func externalDragHover(_ surface: ExternalDragSpringLoad.Surface, _ over: Bool) {
+        if over { forkPreview?.interrupt(.externalDrop, globally: true) }
         // A card drag of our own never overlaps an AppKit session, but if the two ever meet the
         // bar's own spring-load keeps the drawer.
         guard dragController.draggingPayload == nil else { return }
