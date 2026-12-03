@@ -322,6 +322,7 @@ extension DockStripView {
         if previewSubject(for: entry) != nil {
             content
                 .focusable()
+                .forkFocusEffectDisabled()
                 .focused($previewFocusID, equals: entry.id)
                 .accessibilityElement(children: .combine)
                 .accessibilityFocused($previewAccessibilityFocusID, equals: entry.id)
@@ -350,6 +351,15 @@ private struct ForkPreviewStripInput: NSViewRepresentable {
 }
 
 extension View {
+    @ViewBuilder
+    func forkFocusEffectDisabled() -> some View {
+        if #available(macOS 14.0, *) {
+            focusEffectDisabled()
+        } else {
+            self
+        }
+    }
+
     @ViewBuilder
     func forkTitleHelp(_ title: String, suppressed: Bool) -> some View {
         if suppressed { self } else { help(title) }

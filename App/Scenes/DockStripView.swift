@@ -49,10 +49,7 @@ struct DockStripView: View {
     /// 当前尺寸档位派生的面板几何与缩放系数。**条内不写裸尺寸数字**——凡是随任务条一起
     /// 放大缩小的值都乘 `dockScale`；发丝线（分隔线宽、描边）保持 1pt 不缩。
     private var metrics: PanelLayoutMetrics { settingsStore.dockPanelHeight.metrics }
-    var dockScale: CGFloat {
-        guard forkLayout != nil else { return settingsStore.dockPanelHeight.scale }
-        return DrawerAnchorPolicy.slotSide(barHeight: metrics.panelHeight) / ChipPillMetrics.chipHeight
-    }
+    var dockScale: CGFloat { settingsStore.dockPanelHeight.scale }
     /// 任务条圆角。**玻璃态与毛玻璃态同一个值** —— 几何只有 `DockPanelHeight.metrics` /
     /// `DockShape` 一个来源，换底板材质不改尺寸（否则高度缩放失效，`scale` 的定义
     /// 就是 `panelHeight / 54`）。
