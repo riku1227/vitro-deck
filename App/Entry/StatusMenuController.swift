@@ -662,7 +662,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// 靠形状而不是颜色让人看见。
     private static func statusItemImage(badged: Bool) -> NSImage? {
         let displayName = String(localized: "Tungsten Edge")
-        let base = NSImage(named: "MenuBarIcon")
+        let base = NSImage(named: "ForkMenuBarIcon")
+            ?? NSImage(named: "MenuBarIcon")
             ?? NSImage(systemSymbolName: "rectangle.3.offgrid.fill", accessibilityDescription: displayName)
         guard let base else { return nil }
         base.isTemplate = true

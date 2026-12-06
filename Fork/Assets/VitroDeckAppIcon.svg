@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <defs>
+    <clipPath id="preview-card-clip">
+      <rect x="398" y="312" width="384" height="248" rx="28" />
+    </clipPath>
+  </defs>
+
+  <!-- macOS App Icon Squircle Background (Apple HIG 824x824 grid) -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#271F23" />
+
+  <!-- Floating Dock Bar -->
+  <rect x="148" y="604" width="728" height="188" rx="94" fill="#3D3539" />
+
+  <!-- Dock Icon Tiles -->
+  <rect x="219" y="639" width="118" height="118" rx="26" fill="#6C646C" />
+  <rect x="375" y="639" width="118" height="118" rx="26" fill="#6C646C" />
+  <rect x="531" y="639" width="118" height="118" rx="26" fill="#FE6748" />
+  <rect x="687" y="639" width="118" height="118" rx="26" fill="#6C646C" />
+
+  <!-- Hover Preview Card Pointer -->
+  <polygon points="568,558 612,558 590,588" fill="#FEF6EF" />
+
+  <!-- Hover Preview Card -->
+  <g clip-path="url(#preview-card-clip)">
+    <rect x="398" y="312" width="384" height="248" fill="#FEF6EF" />
+    <rect x="398" y="312" width="384" height="54" fill="#FE6748" />
+  </g>
+
+  <!-- Preview Card Header Dots -->
+  <circle cx="434" cy="339" r="10" fill="#FEF6EF" />
+  <circle cx="466" cy="339" r="10" fill="#FEF6EF" />
+  <circle cx="498" cy="339" r="10" fill="#FEF6EF" />
+
+  <!-- Preview Card Content -->
+  <circle cx="476" cy="463" r="50" fill="#FE6748" />
+  <rect x="554" y="413" width="194" height="20" rx="10" fill="#6C646C" />
+  <rect x="554" y="453" width="154" height="20" rx="10" fill="#6C646C" />
+  <rect x="554" y="493" width="114" height="20" rx="10" fill="#6C646C" />
+</svg>
