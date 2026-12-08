@@ -39,6 +39,9 @@ final class StackPopupFanView: NSView, NSDraggingSource {
     var isInteractive = false
     private var pressedIndex: Int?
     private var pressLocation: CGPoint = .zero
+    /// The record this view's drag set, cleared by identity when it ends: the pasteboard's
+    /// changeCount at end time may no longer be the one recorded.
+    private var startedDrag: PopupFileDrag.Record?
 
     init(items: [StackFanItem], layout: StackFanLayout, pileRects: [CGRect], windowFrame: CGRect,
          actions: Actions) {
@@ -144,10 +147,13 @@ final class StackPopupFanView: NSView, NSDraggingSource {
         itemViews[index].setPressed(false)
         pressedIndex = nil
         guard case let .entry(entry) = items[index].kind else { return }
-        let dragItem = NSDraggingItem(pasteboardWriter: entry.url as NSURL)
+        let dragItem = NSDraggingItem(pasteboardWriter: PopupFileDrag.pasteboardWriter(for: entry.url))
         let iconFrame = convert(itemViews[index].iconFrameInFan, from: itemViews[index].superview)
         dragItem.setDraggingFrame(iconFrame, contents: itemViews[index].dragImage)
-        beginDraggingSession(with: [dragItem], event: event, source: self)
+        let session = beginDraggingSession(with: [dragItem], event: event, source: self)
+        let record = PopupFileDrag.Record(changeCount: session.draggingPasteboard.changeCount, urls: [entry.url])
+        PopupFileDrag.current = record
+        startedDrag = record
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -171,6 +177,14 @@ final class StackPopupFanView: NSView, NSDraggingSource {
     func draggingSession(_ session: NSDraggingSession,
                          sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
         context == .outsideApplication ? [.copy, .move, .link, .generic] : [.copy, .move, .generic]
+    }
+
+    func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint,
+                         operation: NSDragOperation) {
+        if let startedDrag, PopupFileDrag.current == startedDrag {
+            PopupFileDrag.current = nil
+        }
+        startedDrag = nil
     }
 
     // MARK: Icons arriving late

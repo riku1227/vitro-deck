@@ -1,6 +1,208 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "A dragged file arrived as a temporary copy; the original file was used instead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dragged file arrived as a temporary copy; the original file was used instead"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖来的文件是临时副本，已改用原文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖入的檔案是暫存副本，已改用原始檔案"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグしたファイルが一時コピーとして届いたため、元のファイルを使用しました"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine gezogene Datei kam als temporäre Kopie an; stattdessen wurde die Originaldatei verwendet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier glissé est arrivé sous forme de copie temporaire ; le fichier d’origine a été utilisé à la place"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo arrastrado llegó como copia temporal; se usó el archivo original en su lugar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo arrastrado llegó como copia temporal; se usó el archivo original en su lugar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um arquivo arrastado chegou como cópia temporária; o arquivo original foi usado no lugar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um ficheiro arrastado chegou como cópia temporária; foi usado o ficheiro original em seu lugar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un file trascinato è arrivato come copia temporanea; è stato usato il file originale"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드래그한 파일이 임시 사본으로 전달되어 원본 파일을 대신 사용했습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащенный файл пришёл как временная копия; вместо неё использован исходный файл"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sürüklenen bir dosya geçici kopya olarak geldi; bunun yerine özgün dosya kullanıldı"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खींची गई फ़ाइल एक अस्थायी कॉपी के रूप में आई; उसकी जगह मूल फ़ाइल का उपयोग किया गया"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp được kéo đến dưới dạng bản sao tạm thời; đã dùng tệp gốc thay thế"
+          }
+        }
+      }
+    },
+    "A file dropped on the taskbar couldn't be handled and was left where it was": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A file dropped on the taskbar couldn't be handled and was left where it was"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖到任务条上的文件没能处理，原样留在原处"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖到工作列上的檔案無法處理，已留在原處"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクバーにドロップしたファイルを処理できなかったため、元の場所に残しました"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine auf die Taskleiste gezogene Datei konnte nicht verarbeitet werden und blieb an ihrem Ort"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier déposé sur la barre des tâches n’a pas pu être traité et est resté à son emplacement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo soltado en la barra de tareas no se pudo procesar y se quedó donde estaba"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo soltado en la barra de tareas no se pudo procesar y se quedó donde estaba"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um arquivo solto na barra de tarefas não pôde ser processado e ficou onde estava"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um ficheiro largado na barra de tarefas não pôde ser processado e ficou onde estava"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un file rilasciato sulla barra delle applicazioni non è stato gestito ed è rimasto dov’era"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 표시줄에 놓은 파일을 처리하지 못해 원래 위치에 그대로 두었습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл, перетащенный на панель задач, не удалось обработать, и он остался на месте"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev çubuğuna bırakılan bir dosya işlenemedi ve olduğu yerde bırakıldı"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टास्कबार पर छोड़ी गई फ़ाइल को संभाला नहीं जा सका और वह अपनी जगह पर ही रही"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể xử lý tệp được thả lên thanh tác vụ nên tệp vẫn ở nguyên chỗ cũ"
+          }
+        }
+      }
+    },
     "A maximized window couldn't be kept clear of the taskbar, so adjusting it was paused": {
       "extractionState": "manual",
       "localizations": {
@@ -3119,6 +3321,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nâng cao"
+          }
+        }
+      }
+    },
+    "Advanced Settings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進階設定"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細設定"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweiterte Einstellungen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages avancés"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes avanzados"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuración avanzada"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes avançados"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Definições avançadas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni avanzate"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고급 설정"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дополнительные настройки"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İleri Düzey Ayarlar"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उन्नत सेटिंग्स"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt nâng cao"
           }
         }
       }
@@ -6643,6 +6945,107 @@
         }
       }
     },
+    "Clicking the drawer icon always opens the drawer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicking the drawer icon always opens the drawer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点抽屉图标总是展开抽屉"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下抽屜圖像一律展開抽屜"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドロワーアイコンのクリックで常にドロワーを開く"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klick auf das Schubladensymbol öffnet immer die Schublade"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquer sur l’icône du tiroir ouvre toujours le tiroir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer clic en el icono del cajón siempre abre el cajón"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer clic en el ícono del cajón siempre abre el cajón"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicar no ícone da gaveta sempre abre a gaveta"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicar no ícone da gaveta abre sempre a gaveta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fare clic sull’icona del cassetto apre sempre il cassetto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서랍 아이콘을 클릭하면 항상 서랍 열기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажатие на значок ящика всегда открывает ящик"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çekmece simgesini tıklamak çekmeceyi her zaman açar"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ड्रॉअर आइकन पर क्लिक करने से हमेशा ड्रॉअर खुलता है"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm vào biểu tượng ngăn kéo luôn mở ngăn kéo"
+          }
+        }
+      }
+    },
     "Close Window": {
       "localizations": {
         "zh-Hans": {
@@ -6739,6 +7142,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đóng cửa sổ"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已折叠"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收合"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折りたたまれています"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeklappt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replié"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraído"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraído"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recolhido"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recolhido"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compresso"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접힘"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свёрнуто"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daraltılmış"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संक्षिप्त"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thu gọn"
           }
         }
       }
@@ -7847,6 +8350,107 @@
         }
       }
     },
+    "Couldn’t read the Dock’s wake delay. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the Dock’s wake delay. Try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取系统 Dock 的唤醒时间，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取Dock的喚醒時間。請再試一次。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockの呼び出し時間を読み取れませんでした。もう一度お試しください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Weckverzögerung des Docks konnte nicht gelesen werden. Versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire le délai de réveil du Dock. Réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido leer la demora para despertar el Dock. Inténtalo de nuevo."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la demora para despertar el Dock. Vuelve a intentarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler o atraso para despertar o Dock. Tente novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler o atraso para reativar a Dock. Tente novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggere il ritardo di risveglio del Dock. Riprova."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock의 깨우기 지연을 읽을 수 없습니다. 다시 시도하십시오."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать задержку пробуждения Dock. Повторите попытку."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock’un uyandırma gecikmesi okunamadı. Yeniden deneyin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock को जगाने में देरी की सेटिंग पढ़ी नहीं जा सकी। फिर कोशिश करें।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được độ trễ đánh thức Dock. Hãy thử lại."
+          }
+        }
+      }
+    },
     "Couldn’t start a new instance of Tungsten Edge: %@\n\nYou can click Retry, or quit and open it manually from your Applications folder.": {
       "comment": "%@ 是系统返回的错误描述",
       "localizations": {
@@ -8044,107 +8648,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không thể cập nhật danh sách Mục đăng nhập."
-          }
-        }
-      }
-    },
-    "Customization": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Customization"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "深度自定"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "深度自訂"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カスタマイズ"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anpassung"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personnalisation"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personalización"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personalización"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personalização"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personalização"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personalizzazione"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사용자화"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Настройка"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Özelleştirme"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अनुकूलन"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tùy chỉnh"
           }
         }
       }
@@ -9154,6 +9657,107 @@
         }
       }
     },
+    "Dock settings are already being changed. Try again in a moment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock settings are already being changed. Try again in a moment."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在更改系统 Dock 设置，请稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在更改Dock設定，請稍後再試。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockの設定を変更中です。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Dock-Einstellungen werden bereits geändert. Versuche es gleich noch einmal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réglages du Dock sont déjà en cours de modification. Réessayez dans un instant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya se están cambiando los ajustes del Dock. Inténtalo de nuevo en un momento."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya se está cambiando la configuración del Dock. Vuelve a intentarlo en un momento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os ajustes do Dock já estão sendo alterados. Tente novamente em instantes."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As definições da Dock já estão a ser alteradas. Tente novamente dentro de instantes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È già in corso una modifica delle impostazioni del Dock. Riprova tra poco."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 Dock 설정을 변경하는 중입니다. 잠시 후 다시 시도하십시오."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки Dock уже изменяются. Повторите попытку чуть позже."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock ayarları zaten değiştiriliyor. Biraz sonra yeniden deneyin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock की सेटिंग्स पहले से बदली जा रही हैं। थोड़ी देर बाद फिर कोशिश करें।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt Dock đang được thay đổi. Hãy thử lại sau giây lát."
+          }
+        }
+      }
+    },
     "Dock settings can’t be changed directly from a sandboxed environment.": {
       "localizations": {
         "zh-Hans": {
@@ -9651,6 +10255,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ngăn kéo"
+          }
+        }
+      }
+    },
+    "Drawer Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drawer Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "抽屉设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "抽屜設定"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドロワー設定"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schubladeneinstellungen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages du tiroir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes del cajón"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuración del cajón"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes da Gaveta"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Definições da gaveta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni del cassetto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서랍 설정"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки ящика"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çekmece Ayarları"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ड्रॉअर सेटिंग"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt ngăn kéo"
           }
         }
       }
@@ -10257,6 +10962,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không thể dùng phím Escape hoặc Delete làm phím tắt."
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展開"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開されています"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeklappt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplié"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandido"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandido"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandido"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandido"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espanso"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "펼쳐짐"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Развёрнуто"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genişletilmiş"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विस्तारित"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã mở rộng"
           }
         }
       }
@@ -15890,6 +16695,107 @@
         }
       }
     },
+    "Turn off Dock icon bounce alerts (keeps the hidden Dock from popping up; notifications still work)": {
+      "comment": "首次引导第四个勾选项，写 com.apple.dock no-bouncing = true。前半句说关掉的是什么（代价），括号说为什么关、通知不受影响。只管求关注弹跳，不管启动弹跳。",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off Dock icon bounce alerts (keeps the hidden Dock from popping up; notifications still work)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭系统 Dock 图标的跳动提醒（藏起的 Dock 不再被顶出来，通知照常）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉Dock圖像的跳動提醒（隱藏的Dock不再被頂出來，通知照常）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockアイコンのバウンド通知をオフにする（隠したDockが飛び出さなくなる。通知はそのまま）"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hüpfende Dock-Symbole als Hinweis ausschalten (das ausgeblendete Dock taucht nicht mehr auf; Mitteilungen bleiben)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les rebonds d’alerte des icônes du Dock (le Dock masqué ne surgit plus ; les notifications restent actives)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar los rebotes de aviso de los iconos del Dock (el Dock oculto ya no aparece; las notificaciones siguen funcionando)"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar los rebotes de aviso de los íconos del Dock (el Dock oculto ya no aparece; las notificaciones siguen funcionando)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar os pulos de alerta dos ícones do Dock (o Dock oculto não aparece mais; as notificações continuam funcionando)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar os saltos de alerta dos ícones da Dock (a Dock oculta deixa de aparecer; as notificações continuam a funcionar)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva i rimbalzi di avviso delle icone del Dock (il Dock nascosto non compare più; le notifiche funzionano come prima)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock 아이콘 튀어 오르기 알림 끄기(가려 둔 Dock이 튀어나오지 않음, 알림은 그대로)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключить подпрыгивание значков в Dock (скрытый Dock больше не выскакивает; уведомления работают)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock simgelerinin uyarı için zıplamasını kapat (gizli Dock artık açılmaz; bildirimler çalışmaya devam eder)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock आइकॉन का उछलकर ध्यान दिलाना बंद करें (छिपा Dock अब ऊपर नहीं आएगा; सूचनाएँ पहले जैसी मिलती रहेंगी)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt hiệu ứng nảy báo hiệu của biểu tượng trong Dock (Dock đã ẩn sẽ không bật lên nữa; thông báo vẫn hoạt động bình thường)"
+          }
+        }
+      }
+    },
     "You can’t eject “%@” because it’s in use.": {
       "localizations": {
         "zh-Hans": {
@@ -20002,103 +20908,103 @@
         }
       }
     },
-    "Press ⌥⌘D at any time — that’s macOS’s own shortcut for showing and hiding the Dock. You can also change this later from the Tungsten Edge menu bar item.": {
+    "Press ⌥⌘D at any time — that’s macOS’s own shortcut for showing and hiding the Dock. You can also change this later from the Tungsten Edge menu bar item. When you quit from the menu, Tungsten Edge can also ask whether to restore the Dock.": {
       "comment": "⚠️ ⌥⌘D 归 macOS 所有，钨极只把它当纯文字写、绝不注册成 keyEquivalent（会抢掉系统的）。钨极自己的全局热键是 ⌥⇧⌘D，别写混。",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Press ⌥⌘D at any time — that’s macOS’s own shortcut for showing and hiding the Dock. You can also change this later from the VitroDeck menu bar item."
+            "value": "Press ⌥⌘D at any time — that’s macOS’s own shortcut for showing and hiding the Dock. You can also change this later from the VitroDeck menu bar item. When you quit from the menu, VitroDeck can also ask whether to restore the Dock."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "随时按 ⌥⌘D 就能唤回来——这是 macOS 自带的 Dock 显隐快捷键。也可以之后从VitroDeck的状态栏菜单里改。"
+            "value": "随时按 ⌥⌘D 就能唤回来——这是 macOS 自带的 Dock 显隐快捷键。也可以之后从VitroDeck的状态栏菜单里改。从菜单退出VitroDeck时，也可能会询问是否恢复系统 Dock。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "隨時按⌥⌘D就能叫回來——那是macOS內建的Dock顯示／隱藏快速鍵。之後也可以從選單列上的VitroDeck項目更改。"
+            "value": "隨時按⌥⌘D就能叫回來——那是macOS內建的Dock顯示／隱藏快速鍵。之後也可以從選單列上的VitroDeck項目更改。從選單結束VitroDeck時，也可能會詢問是否恢復Dock。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "いつでも⌥⌘Dを押せば呼び戻せます。これはmacOS標準のDock表示/非表示のショートカットです。あとからVitroDeckのメニューバー項目で変更することもできます。"
+            "value": "いつでも⌥⌘Dを押せば呼び戻せます。これはmacOS標準のDock表示/非表示のショートカットです。あとからVitroDeckのメニューバー項目で変更することもできます。メニューからVitroDeckを終了するときにも、Dockを元に戻すか確認されることがあります。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drücke jederzeit ⌥⌘D – das ist der Kurzbefehl von macOS zum Ein- und Ausblenden des Docks. Du kannst das später auch über das VitroDeck-Symbol in der Menüleiste ändern."
+            "value": "Drücke jederzeit ⌥⌘D – das ist der Kurzbefehl von macOS zum Ein- und Ausblenden des Docks. Du kannst das später auch über das VitroDeck-Symbol in der Menüleiste ändern. Beim Beenden über das Menü kann VitroDeck auch fragen, ob das Dock wiederhergestellt werden soll."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Appuyez sur ⌥⌘D à tout moment — c’est le raccourci de macOS pour afficher et masquer le Dock. Vous pourrez aussi modifier ce réglage d’affichage plus tard depuis l’icône VitroDeck de la barre des menus."
+            "value": "Appuyez sur ⌥⌘D à tout moment — c’est le raccourci de macOS pour afficher et masquer le Dock. Vous pourrez aussi modifier ce réglage d’affichage plus tard depuis l’icône VitroDeck de la barre des menus. Lorsque vous quittez VitroDeck depuis le menu, l’app peut aussi vous proposer de rétablir le Dock."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulsa ⌥⌘D cuando quieras: es el atajo propio de macOS para mostrar y ocultar el Dock. También puedes cambiar más adelante cómo se muestra el Dock desde el icono de VitroDeck en la barra de menús."
+            "value": "Pulsa ⌥⌘D cuando quieras: es el atajo propio de macOS para mostrar y ocultar el Dock. También puedes cambiar más adelante cómo se muestra el Dock desde el icono de VitroDeck en la barra de menús. Al salir desde el menú, VitroDeck también puede preguntarte si quieres restaurar el Dock."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presiona ⌥⌘D cuando quieras: es el atajo propio de macOS para mostrar y ocultar el Dock. También puedes cambiar más adelante cómo se muestra el Dock desde el ícono de VitroDeck en la barra de menús."
+            "value": "Presiona ⌥⌘D cuando quieras: es el atajo propio de macOS para mostrar y ocultar el Dock. También puedes cambiar más adelante cómo se muestra el Dock desde el ícono de VitroDeck en la barra de menús. Al salir desde el menú, VitroDeck también puede preguntarte si quieres restaurar el Dock."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pressione ⌥⌘D a qualquer momento para mostrar ou ocultar o Dock. Esse é o atalho padrão do macOS para essa função. Você também pode alterar essa configuração posteriormente pelo menu do VitroDeck na barra de menus."
+            "value": "Pressione ⌥⌘D a qualquer momento para mostrar ou ocultar o Dock. Esse é o atalho padrão do macOS para essa função. Você também pode alterar essa configuração posteriormente pelo menu do VitroDeck na barra de menus. Ao encerrar pelo menu, o VitroDeck também pode perguntar se você deseja restaurar o Dock."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prima ⌥⌘D a qualquer momento – é o atalho do próprio macOS para mostrar e ocultar a Dock. Também pode alterar mais tarde a forma como a Dock é mostrada, no item do VitroDeck na barra de menus."
+            "value": "Prima ⌥⌘D a qualquer momento – é o atalho do próprio macOS para mostrar e ocultar a Dock. Também pode alterar mais tarde a forma como a Dock é mostrada, no item do VitroDeck na barra de menus. Ao sair através do menu, o VitroDeck também pode perguntar se pretende repor a Dock."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premi ⌥⌘D in qualsiasi momento: è la scorciatoia di macOS per mostrare e nascondere il Dock. Puoi cambiare anche in seguito come viene mostrato il Dock dall’elemento VitroDeck nella barra dei menu."
+            "value": "Premi ⌥⌘D in qualsiasi momento: è la scorciatoia di macOS per mostrare e nascondere il Dock. Puoi cambiare anche in seguito come viene mostrato il Dock dall’elemento VitroDeck nella barra dei menu. Quando esci dal menu, VitroDeck può anche chiederti se vuoi ripristinare il Dock."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "언제든지 ⌥⌘D를 누르십시오. macOS에서 Dock을 보이거나 가리는 기본 단축키입니다. Dock 표시 방식은 나중에 VitroDeck 메뉴 막대 항목에서도 변경할 수 있습니다."
+            "value": "언제든지 ⌥⌘D를 누르십시오. macOS에서 Dock을 보이거나 가리는 기본 단축키입니다. Dock 표시 방식은 나중에 VitroDeck 메뉴 막대 항목에서도 변경할 수 있습니다. 메뉴에서 VitroDeck를 종료할 때 Dock을 복원할지 묻는 메시지가 표시될 수도 있습니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В любой момент можно нажать ⌥⌘D — это штатное сочетание клавиш macOS для показа и скрытия Dock. Позже настройки показа и скрытия Dock также можно изменить в меню VitroDeck в строке меню."
+            "value": "В любой момент можно нажать ⌥⌘D — это штатное сочетание клавиш macOS для показа и скрытия Dock. Позже настройки показа и скрытия Dock также можно изменить в меню VitroDeck в строке меню. При завершении через меню VitroDeck также может предложить восстановить Dock."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dilediğiniz zaman ⌥⌘D tuşlarına basın — bu, Dock’u gizlemek ve göstermek için macOS’in kendi kestirmesidir. Bunu daha sonra VitroDeck menü çubuğu öğesinden de değiştirebilirsiniz."
+            "value": "Dilediğiniz zaman ⌥⌘D tuşlarına basın — bu, Dock’u gizlemek ve göstermek için macOS’in kendi kestirmesidir. Bunu daha sonra VitroDeck menü çubuğu öğesinden de değiştirebilirsiniz. Menüden çıktığınızda VitroDeck, Dock’u geri yüklemek isteyip istemediğinizi de sorabilir."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कभी भी ⌥⌘D दबाएँ — यह macOS का अपना शॉर्टकट है, जो Dock को दिखाता और छिपाता है। आप इसे बाद में VitroDeck के मेन्यू बार आइटम से भी बदल सकते हैं।"
+            "value": "कभी भी ⌥⌘D दबाएँ — यह macOS का अपना शॉर्टकट है, जो Dock को दिखाता और छिपाता है। आप इसे बाद में VitroDeck के मेन्यू बार आइटम से भी बदल सकते हैं। मेनू से बंद करने पर VitroDeck यह भी पूछ सकता है कि Dock को बहाल करना है या नहीं।"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn có thể nhấn ⌥⌘D bất cứ lúc nào — đó là phím tắt riêng của macOS để hiển thị và ẩn Dock. Sau này, bạn cũng có thể thay đổi cài đặt này từ mục VitroDeck trên thanh menu."
+            "value": "Bạn có thể nhấn ⌥⌘D bất cứ lúc nào — đó là phím tắt riêng của macOS để hiển thị và ẩn Dock. Sau này, bạn cũng có thể thay đổi cài đặt này từ mục VitroDeck trên thanh menu. Khi thoát từ menu, VitroDeck cũng có thể hỏi bạn có muốn khôi phục Dock không."
           }
         }
       }
@@ -20700,6 +21606,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thoát VitroDeck"
+          }
+        }
+      }
+    },
+    "Quit Without Restoring": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Without Restoring"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接退出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接結束"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻さず終了"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Wiederherstellung beenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter sans rétablir le Dock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir sin restaurar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir sin restaurar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar sem Restaurar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sair sem repor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esci senza ripristinare"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복원하지 않고 종료"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить без восстановления"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri Yüklemeden Çık"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिना बहाल किए बंद करें"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát mà không khôi phục"
           }
         }
       }
@@ -22309,6 +23316,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khôi phục"
+          }
+        }
+      }
+    },
+    "Restore Dock & Quit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Dock & Quit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 Dock 并退出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復Dock並結束"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockを元に戻して終了"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock wiederherstellen und beenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir le Dock et quitter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar el Dock y salir"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar el Dock y salir"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar o Dock e Encerrar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repor a Dock e sair"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina il Dock ed esci"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock 복원 후 종료"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить Dock и завершить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock’u Geri Yükle ve Çık"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock बहाल करें और बंद करें"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục Dock và thoát"
+          }
+        }
+      }
+    },
+    "Restore System Dock Settings?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore System Dock Settings?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复系统 Dock 设置？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要恢復系統Dock設定嗎？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムのDock設定を元に戻しますか？"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System-Dock-Einstellungen wiederherstellen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir les réglages du Dock système ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restaurar los ajustes del Dock del sistema?"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restaurar la configuración del Dock del sistema?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar os ajustes do Dock do sistema?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repor as definições da Dock do sistema?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristinare le impostazioni del Dock di sistema?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 Dock 설정을 복원할까요?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить настройки системного Dock?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Dock ayarları geri yüklensin mi?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिस्टम Dock सेटिंग बहाल करें?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục Cài đặt Dock của hệ thống?"
           }
         }
       }
@@ -31058,6 +32267,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rộng"
+          }
+        }
+      }
+    },
+    "Window Labels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window Labels"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口标签"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視窗標籤"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウラベル"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenstertitel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titres de fenêtres"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiquetas de ventana"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiquetas de ventana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rótulos de janela"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiquetas de janela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etichette delle finestre"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 레이블"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Названия окон"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencere etiketleri"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विंडो लेबल"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhãn cửa sổ"
           }
         }
       }

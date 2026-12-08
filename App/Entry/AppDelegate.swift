@@ -129,7 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         onMenuVisibilityChanged: { [weak self] isOpen in
             self?.panelCoordinator?.setTaskbarMenuOpen(isOpen)
         },
-        onQuit: { NSApp.terminate(nil) },
+        onQuit: { didReturn in Self.requestTermination(didReturn: didReturn) },
         hotKeyGlyphs: { [weak self] in
             self?.edgeToggleHotKey?.shortcut.displayGlyphs
                 ?? GlobalHotKeyShortcut.edgeAutoHideMode.displayGlyphs
@@ -415,7 +415,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// （owner 2026-08-20 定的推荐档位）。
     ///
     /// 走 `applyNativeDock(recommendations:)` 这个唯一写入口，四象限回读和镜像同步都是白拿的；
-    /// 别在这里另起一条 defaults 写入。三条合成一次 `killall Dock`，屏幕只闪一次。
+    /// 别在这里另起一条 defaults 写入。几条合成一次 `killall Dock`，屏幕只闪一次。
     private func applyWelcomeSelection(_ selection: WelcomeGuideSelection) {
         settingsStore.setHasSeenWelcome(true)
         closeWelcomeWindow()
@@ -430,13 +430,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 recommendations: recommendations
             )
             guard let error = outcome.error else { return }
-            let alert = NSAlert()
-            alert.alertStyle = .warning
-            alert.messageText = String(localized: "Couldn’t Change Dock Settings")
-            alert.informativeText = error.localizedDescription
-            alert.addButton(withTitle: String(localized: "OK"))
-            NSApp.activate(ignoringOtherApps: true)
-            alert.runModal()
+            let message = error.localizedDescription
+            await MainRunLoop.run {
+                let alert = NSAlert()
+                alert.alertStyle = .warning
+                alert.messageText = String(localized: "Couldn’t Change Dock Settings")
+                alert.informativeText = message
+                alert.addButton(withTitle: String(localized: "OK"))
+                NSApp.activate(ignoringOtherApps: true)
+                _ = alert.runModal()
+            }
         }
     }
 
@@ -785,7 +788,14 @@ extension AppDelegate: PermissionEffectHandler {
         }
     }
 
-    func terminateSelf() { NSApp.terminate(nil) }
+    static func requestTermination(didReturn: @escaping @MainActor () -> Void = {}) {
+        MainRunLoop.perform {
+            NSApp.terminate(nil)
+            didReturn()
+        }
+    }
+
+    func terminateSelf() { Self.requestTermination() }
 
     // MARK: 运行期恢复
 

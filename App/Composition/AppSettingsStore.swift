@@ -108,6 +108,10 @@ final class AppSettingsStore: ObservableObject {
     /// short bar (`FrontWindowIndicatorDecision`). Off by default for everyone (owner 2026-10-16),
     /// so it sits in `register(defaults:)` like the other plain toggles — no fresh-install seed.
     @Published private(set) var frontWindowBar: Bool
+    /// Settings → Advanced → Drawer Settings: every cell of the drawer capsule opens / closes the drawer
+    /// instead of launching the app shown there (`DrawerCapsuleInteraction`). Off by default, so an
+    /// upgrade keeps the direct-launch cells; a missing key reads as off and is never registered.
+    @Published private(set) var drawerCapsuleAlwaysOpensDrawer: Bool
     /// 任务条尺寸档位。面板几何与条内所有 chip 尺寸都由它派生。
     @Published private(set) var dockPanelHeight: DockPanelHeight
     @Published private(set) var windowLabelWidth: WindowLabelWidth
@@ -154,6 +158,7 @@ final class AppSettingsStore: ObservableObject {
     private(set) var lastEnabledNativeDockAutoHideDelay: Double
 
     var nativeDockAutoHideEnabled: Bool { nativeDockAutoHideDelay != Self.neverHideDelay }
+    var suppressQuitRestorePrompt: Bool { defaults.bool(forKey: Keys.suppressQuitRestorePrompt) }
     var edgeAutoHideEnabled: Bool { edgeAutoHideDelay != Self.neverHideDelay }
     var taskbarPerDisplaySeedPending: Bool {
         defaults.bool(forKey: Keys.taskbarScreenPerDisplaySeedPending)
@@ -193,6 +198,7 @@ final class AppSettingsStore: ObservableObject {
         showShelf = defaults.bool(forKey: Keys.showShelf)
         showTrash = defaults.bool(forKey: Keys.showTrash)
         frontWindowBar = defaults.bool(forKey: Keys.frontWindowBar)
+        drawerCapsuleAlwaysOpensDrawer = defaults.bool(forKey: Keys.drawerCapsuleAlwaysOpensDrawer)
         // 有意**不**进上面的 register：缺键即 false = 老用户维持关。
         // 全新安装那一次由 `seedWindowLiftEnabledForFreshInstall()` 显式写成 true——
         // register 一个 true 会把**所有**从没碰过这个开关的老用户一并打开，而这个功能
@@ -421,6 +427,12 @@ final class AppSettingsStore: ObservableObject {
         defaults.set(value, forKey: Keys.frontWindowBar)
     }
 
+    func setDrawerCapsuleAlwaysOpensDrawer(_ value: Bool) {
+        guard drawerCapsuleAlwaysOpensDrawer != value else { return }
+        drawerCapsuleAlwaysOpensDrawer = value
+        defaults.set(value, forKey: Keys.drawerCapsuleAlwaysOpensDrawer)
+    }
+
     /// Seeds "lift maximized windows clear of the taskbar" to on for a fresh install (owner 2026-09-01).
     ///
     /// **Only `AppDelegate` may call this, once.** The verdict is `InstallLineage`: a snapshot of the
@@ -484,6 +496,10 @@ final class AppSettingsStore: ObservableObject {
         guard nativeDockAutoHideDelay != snapped else { return }
         nativeDockAutoHideDelay = snapped
         defaults.set(snapped, forKey: Keys.nativeDockAutoHideDelay)
+    }
+
+    func setSuppressQuitRestorePrompt(_ value: Bool) {
+        defaults.set(value, forKey: Keys.suppressQuitRestorePrompt)
     }
 
     // 系统 Dock 组刻意不提供盲翻的 toggle 方法：系统状态可被外部改（⌥⌘D / 系统设置），
@@ -591,6 +607,7 @@ private enum Keys {
     // Never read the retired com.tungsten.edge.trash.visible key.
     static let showTrash = "com.tungsten.edge.showTrash"
     static let frontWindowBar = "com.tungsten.edge.frontWindowBar"
+    static let drawerCapsuleAlwaysOpensDrawer = "com.tungsten.edge.drawerCapsule.alwaysOpensDrawer"
     /// Continuous bar height in points (since the drag-to-resize release).
     static let dockPanelHeight = "com.tungsten.edge.dockPanelHeight"
     static let windowLabelWidth = "com.tungsten.edge.windowLabelWidth.points"
@@ -623,6 +640,7 @@ private enum Keys {
     static let nativeDockAutoHideEnabled = "com.tungsten.edge.autoHide.nativeDock.enabled"
     static let nativeDockAutoHideDelay = "com.tungsten.edge.autoHide.nativeDock.delay"
     static let nativeDockAutoHideLastEnabledDelay = "com.tungsten.edge.autoHide.nativeDock.lastEnabledDelay"
+    static let suppressQuitRestorePrompt = "com.tungsten.edge.nativeDock.suppressQuitRestorePrompt"
     static let edgeAutoHideEnabled = "com.tungsten.edge.autoHide.edge.enabled"
     static let edgeAutoHideDelay = "com.tungsten.edge.autoHide.edge.delay"
     static let edgeAutoHideLastEnabledDelay = "com.tungsten.edge.autoHide.edge.lastEnabledDelay"

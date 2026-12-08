@@ -238,11 +238,24 @@ struct SettingsWindowContent: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Section {
-                    fixedWindowLabelWidthToggle
-                        .toggleStyle(.switch)
-                    windowLabelWidthControls
-                } header: {
-                    Text("Customization")
+                    advancedSettingsDisclosure
+                }
+                if tabState.advancedSettingsExpanded {
+                    Section {
+                        drawerCapsuleAlwaysOpensDrawerToggle
+                            .toggleStyle(.switch)
+                    } header: {
+                        Text("Drawer Settings")
+                    }
+                    Section {
+                        fixedWindowLabelWidthToggle
+                            .toggleStyle(.switch)
+                        if store.fixedWindowLabelWidth {
+                            windowLabelWidthControls
+                        }
+                    } header: {
+                        Text("Window Labels")
+                    }
                 }
             }
             .padding(.bottom, Self.afterFormMargin)
@@ -251,24 +264,64 @@ struct SettingsWindowContent: View {
                 settingRow(note: fullscreenIntentNote) {
                     fullscreenIntentToggle
                 }
-                settingsSection("Customization") {
-                    settingsGroup {
-                        groupRow {
-                            Text("Fixed window label width")
-                        } control: {
-                            fixedWindowLabelWidthToggle
-                                .toggleStyle(.switch)
-                                .controlSize(.small)
-                                .labelsHidden()
+                settingsGroup {
+                    advancedSettingsDisclosure
+                        .padding(.vertical, 11)
+                }
+                if tabState.advancedSettingsExpanded {
+                    settingsSection("Drawer Settings") {
+                        settingsGroup {
+                            groupRow {
+                                Text("Clicking the drawer icon always opens the drawer")
+                            } control: {
+                                drawerCapsuleAlwaysOpensDrawerToggle
+                                    .toggleStyle(.switch)
+                                    .controlSize(.small)
+                                    .labelsHidden()
+                            }
                         }
-                        Divider().opacity(0.5)
-                        windowLabelWidthControls
-                            .padding(.vertical, 11)
+                    }
+                    settingsSection("Window Labels") {
+                        settingsGroup {
+                            groupRow {
+                                Text("Fixed window label width")
+                            } control: {
+                                fixedWindowLabelWidthToggle
+                                    .toggleStyle(.switch)
+                                    .controlSize(.small)
+                                    .labelsHidden()
+                            }
+                            if store.fixedWindowLabelWidth {
+                                Divider().opacity(0.5)
+                                windowLabelWidthControls
+                                    .padding(.vertical, 11)
+                            }
+                        }
                     }
                 }
             }
             .padding(Self.paneMargin)
         }
+    }
+
+    private var advancedSettingsDisclosure: some View {
+        Button {
+            coordinator.endLayoutEditing()
+            tabState.advancedSettingsExpanded.toggle()
+        } label: {
+            HStack {
+                Text("Advanced Settings")
+                Spacer(minLength: 12)
+                Image(systemName: tabState.advancedSettingsExpanded ? "chevron.down" : "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(tabState.advancedSettingsExpanded ? Text("Expanded") : Text("Collapsed"))
     }
 
     private var fullscreenIntentToggle: some View {
@@ -277,6 +330,16 @@ struct SettingsWindowContent: View {
             isOn: binding(
                 get: { store.fullscreenIntentEnabled },
                 set: store.setFullscreenIntentEnabled
+            )
+        )
+    }
+
+    private var drawerCapsuleAlwaysOpensDrawerToggle: some View {
+        Toggle(
+            "Clicking the drawer icon always opens the drawer",
+            isOn: binding(
+                get: { store.drawerCapsuleAlwaysOpensDrawer },
+                set: store.setDrawerCapsuleAlwaysOpensDrawer
             )
         )
     }
@@ -595,7 +658,7 @@ struct SettingsWindowContent: View {
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
         process.arguments = ["-c", "sleep 0.5; /usr/bin/open \"$0\"", Bundle.main.bundleURL.path]
         try? process.run()
-        NSApp.terminate(nil)
+        AppDelegate.requestTermination()
     }
 
     /// 显隐任务条快捷键：录制框 + 自定义过才出现的「恢复默认」。行高恒定
