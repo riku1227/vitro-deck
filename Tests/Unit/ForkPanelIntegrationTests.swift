@@ -241,6 +241,7 @@ extension ForkPanelIntegrationTests {
             let created = NSWindow(contentRect: CGRect(x: 100, y: 100, width: 240, height: 140),
                                    styleMask: [.titled, .closable, .miniaturizable],
                                    backing: .buffered, defer: false)
+            created.isReleasedWhenClosed = false
             created.title = "VitroDeck Self-Window Regression"
             created.orderBack(nil)
             window = created
@@ -249,7 +250,11 @@ extension ForkPanelIntegrationTests {
         }
         wait(for: [setup], timeout: 5)
         defer {
-            DispatchQueue.main.async { window.close() }
+            if Thread.isMainThread {
+                window.close()
+            } else {
+                DispatchQueue.main.sync { window.close() }
+            }
         }
 
         let pid = ProcessInfo.processInfo.processIdentifier
